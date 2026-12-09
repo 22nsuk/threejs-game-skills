@@ -7,7 +7,7 @@ description: "Design premium Three.js game UI: HUDs, menus, overlays, pause/win/
 
 Make game UI intentional, readable, responsive, and specific to the genre.
 
-Resolve `<this-skill-dir>` from the actual loaded skill file; resolve sibling skills beside it before runner-discovered alternatives.
+Resolve `<this-skill-dir>` from the actual loaded skill file; resolve sibling skills beside it before runner-discovered alternatives. Use only accessible resources and runtime tools; report unavailable captures or measurements as unverified, not as passing evidence.
 
 Preserve the user's requested scope and style. For a narrow HUD fix, retain the existing design and check the changed state and target viewports. For a complete UI pass, use the full workflow below. Mobile input is required when mobile is a target, not because a desktop-only game has UI.
 
@@ -20,7 +20,7 @@ Load `threejs-image-generator` when logos, icons, GUI art, faction marks, menu b
 ## Workflow
 
 1. Capture desktop and mobile screenshots of what exists.
-2. Inventory the UI states: gameplay, pause, settings, fail and retry, win or milestone, loading, touch controls.
+2. Inventory the UI states the design actually has: gameplay, pause, settings, applicable fail/retry or win/milestone, loading, touch controls.
 3. Set the hierarchy: survival and status, then objective, then feedback, then flavor.
 4. Replace utility stat cards with authored clusters, meters, badges, icons, alerts, and modal states.
 5. Use stable dimensions, safe-area padding, text-fit constraints, and hover/pressed/focus/disabled states.

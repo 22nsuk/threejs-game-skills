@@ -7,7 +7,7 @@ description: "Upgrade Three.js games from prototype visuals to premium browser g
 
 Own the production graphics pass: turn basic screenshots into authored, high-density, performance-aware visuals.
 
-Resolve `<this-skill-dir>` from the actual loaded skill file; resolve sibling skills beside it before runner-discovered alternatives.
+Resolve `<this-skill-dir>` from the actual loaded skill file; resolve sibling skills beside it before runner-discovered alternatives. Use only accessible resources and runtime tools; report unavailable captures or measurements as unverified, not as passing evidence.
 
 ## References
 
@@ -31,7 +31,7 @@ Glow does not make primitives look AAA. Build authored forms first, then materia
 1. Capture or inspect active-play screenshots on the target viewports when a playable scene exists.
 2. For an existing game, score the affected views and pick the weakest surfaces. For a new game, establish art direction, camera scale, material roles, and the hero target first; do not invent a before screenshot.
 3. Add the graphics architecture the game is missing: material library, procedural textures and decals, model factories, world prop kit, render pipeline, diagnostics.
-4. Choose a source per high-value surface: procedural Three.js, a `threejs-image-generator` reference or texture, a `threejs-3d-generator` model, or an image-to-3D hybrid chain. Run the credential probe when external generation is in scope.
+4. Choose a source per high-value surface: procedural Three.js, a `threejs-image-generator` reference or texture, a `threejs-3d-generator` model, or an image-to-3D hybrid chain. Check the availability and authorization of the selected generation route when external generation is in scope.
    Inspect the concept/model before dependent generation or rigging. Finish one representative playable scene with actual assets and feedback before expanding the content kit.
 5. Upgrade every weak visible surface, not only the hero: hazards, rewards, ground and track, foreground props, background layers, telegraphs, material variation.
 6. Add lighting, `RoomEnvironment` IBL, tone mapping, and selective `HalfFloatType` HDR render polish once authored forms exist.
@@ -40,7 +40,7 @@ Glow does not make primitives look AAA. Build authored forms first, then materia
 
 ## Asset sourcing
 
-When external generation is in scope, run `threejs-game-director/scripts/probe_asset_credentials.sh` first; explicitly procedural art needs no probe. With keys set, generate the hero surfaces (player, character, creature, boss, vehicle, ship, building, weapon, signature prop, hero environment piece) and high-value 2D (skies, backgrounds, texture and trim references, decals, faction marks, icons, GUI and title art, image-to-3D inputs), unless the user restricted art to procedural or ruled out external services. Procedural Three.js handles repeated props, kits, collision proxies, VFX geometry, and instanced volume. Handle failures with `threejs-game-director/references/asset-recovery.md`; a single timeout is not evidence that generation is unavailable.
+When an authorized external-provider route is in scope, use the director's environment-only credential probe if available; explicitly procedural art needs no probe. For each asset role with a suitable authorized and usable route (including host-native image generation for 2D only), generate the hero surfaces (player, character, creature, boss, vehicle, ship, building, weapon, signature prop, hero environment piece) and high-value 2D (skies, backgrounds, texture and trim references, decals, faction marks, icons, GUI and title art, image-to-3D inputs), unless the user restricted art to procedural or ruled out external services. Procedural Three.js handles repeated props, kits, collision proxies, VFX geometry, and instanced volume. Handle failures with `threejs-game-director/references/asset-recovery.md`; a single timeout is not evidence that generation is unavailable. A host with no usable provider route is a separate capability blocker; continue independent procedural or licensed-asset work within scope and disclose the missing quality evidence.
 
 For animated assets inspect motion as well as silhouettes: locomotion, blend transitions, foot contacts, hit timing, and secondary motion in real gameplay. A focused independent critique may identify defects after a substantial pass; the lead remains responsible for the final score and integration.
 

@@ -21,15 +21,15 @@ Audio is not cosmetic for a premium game. Build an audio matrix from the events 
 
 ## API key
 
-The script reads `--api-key` or `ELEVENLABS_API_KEY`. Keys never go in skill files, game code, or reports.
+Use a securely configured `ELEVENLABS_API_KEY` in the active execution environment. The CLI supports `--api-key`, but never pass actual secrets in agent command arguments. Obtain appropriate authorization before paid generation, external source-audio transfer, or voice processing.
 
 ```bash
 python3 <this-skill-dir>/scripts/threejs_audio_asset.py probe   # ELEVENLABS_API_KEY=SET|MISSING
 ```
 
-Keys defined only in a shell profile can be absent from the process env; `threejs-game-director/scripts/probe_asset_credentials.sh` sources the profile and probes all three providers.
+A MISSING probe result describes only the active environment. If the runtime, network, or secure credential mechanism is unavailable, report the route as unavailable or unverified; use appropriate existing licensed or locally synthesized audio when permitted. Do not fabricate generated audio or ask for a key in chat.
 
-Add `--validate` to call `GET /user` and confirm the key actually works (prints `VALID_USER=...`) when a key is present but generation fails. A valid key can still be blocked by credit or plan limits, which surface as an `HTTP 4xx` from a real generation attempt — report that as a plan blocker rather than a missing key.
+If an authorized key is present but generation fails, `--validate` calls `GET /user` to check access. Report only the validation status; do not expose account identifiers. A valid key can still be blocked by credit or plan limits, which surface as an `HTTP 4xx` from a real generation attempt — report that as a plan blocker rather than a missing key.
 
 ## Commands
 

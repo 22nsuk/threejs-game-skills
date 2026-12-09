@@ -7,7 +7,7 @@ description: "Verify and release Three.js browser games: playtest QA, automated 
 
 Prove the game works the way a player will meet it, then prepare a shippable build with its known risks.
 
-Resolve `<this-skill-dir>` and local references from the actual loaded skill file; resolve sibling skills beside it before using runner-discovered alternatives. Run the inspector from the game project with its npm dependencies installed.
+Resolve `<this-skill-dir>` and local references from the actual loaded skill file; resolve sibling skills beside it before using runner-discovered alternatives. Run the inspector from the game project with its npm dependencies installed, when the host exposes a compatible Node.js, browser, and accessible server. If a runner preview permits real interaction, use it for the checks it supports and identify any missing diagnostic or device coverage. If no compatible browser is accessible, deliver exact deferred commands and mark runtime checks NOT RUN; do not infer them from static analysis.
 
 ## References
 
@@ -25,11 +25,11 @@ For a complete game use the full pass below. For narrow edits select checks cove
 2. Open the browser target and capture console, page, and network errors.
 3. Confirm non-blank, visually varied canvas pixels.
 4. Capture active play on each target viewport (desktop and mobile by default), not just the title screen.
-5. Exercise the main input, objective progression, fail and retry, and whatever changed most recently.
+5. Exercise the main input and declared core-loop outcomes. Verify applicable completion, fail/retry, undo or continued play, and the changed behavior. For discrete-action games, apply the state/interaction checks in `threejs-gameplay-systems/references/genre-design.md`; screenshots and test hooks alone cannot substitute for actual input.
 6. Check HUD text fit, safe areas, touch targets, and responsive layout.
 7. When audio changed: user-gesture unlock, SFX triggers, ambience loop start and stop, pause and restart cleanup, mute and volume, decode errors.
 8. Decide on a visual test harness. For premium, release-ready, UI-heavy, or generated-asset work a harness is usually worth it; say so either way.
-9. Run the bot playtest (`tests/bot-playtest.template.ts` in scaffold games) for release-ready gameplay claims and report its metrics JSON.
+9. Run a genre-appropriate bot playtest for release-ready gameplay claims and report its metrics JSON. Adapt `tests/bot-playtest.template.ts` (the scaffold arena example) to the declared loop and assertions in `references/playtest-bot.md`, not merely its input script.
 10. When animation or signature multi-phase VFX changed, capture a short unpaused sequence and inspect locomotion, clip transitions, feet, rig deformation, VFX anticipation → impact → aftermath timing, selective bloom readability, and attack/contact sync using `references/visual-test-harness.md`.
 
 Screenshots alone do not cover gameplay changes.

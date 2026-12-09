@@ -19,14 +19,14 @@ Resolve `<this-skill-dir>` from the actual loaded skill file. Resolve sibling sk
 
 ## API key
 
-The script reads `--api-key` or `TRIPO_API_KEY` (optional `TRIPO_BASE_URL` for regional endpoints). Keys never go in skill files, game code, or reports.
+Use a securely configured `TRIPO_API_KEY` in the active execution environment. Use `TRIPO_BASE_URL` only for an authorized, verified provider endpoint. The CLI supports `--api-key`, but never pass actual secrets in agent command arguments. Do not upload private source assets or submit generation tasks without authorization for the provider, inputs, and cost.
 
 ```bash
 python3 <this-skill-dir>/scripts/threejs_3d_asset.py probe             # TRIPO_API_KEY=SET|MISSING
 python3 <this-skill-dir>/scripts/threejs_3d_asset.py probe --validate  # checks GET /v3/account/balance
 ```
 
-Keys defined only in a shell profile can be absent from the process env. If the plain probe unexpectedly prints MISSING, use `threejs-game-director/scripts/probe_asset_credentials.sh`, which sources the profile and probes all three providers at once.
+A MISSING probe result describes only the active environment. If no secure key, network, or executable helper is available, identify the unavailable route, preserve existing tasks, and continue independent work. Offer procedural or existing licensed 3D assets when consistent with scope; do not claim a generated model or ask for a key in chat.
 
 Download URLs expire quickly — download immediately after a task succeeds.
 

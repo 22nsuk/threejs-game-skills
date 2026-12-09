@@ -1,6 +1,6 @@
 ---
 name: threejs-image-generator
-description: "Generate and edit 2D image assets for Three.js games with Google's Gemini image API: concept sheets, image-to-3D inputs, texture and material references, sky and background plates, decals, logos, icons, GUI art, title and menu art, and marketing stills. Use for 2D asset creation or image editing; not for runtime procedural VFX noise/flowmaps (threejs-aaa-vfx-builder) or 3D mesh generation (threejs-3d-generator)."
+description: "Generate and edit 2D image assets for Three.js games with an available host-native image tool or Google's Gemini image API: concept sheets, image-to-3D inputs, texture and material references, sky and background plates, decals, logos, icons, GUI art, title and menu art, and marketing stills. Use for 2D asset creation or image editing; not for runtime procedural VFX noise/flowmaps (threejs-aaa-vfx-builder) or 3D mesh generation (threejs-3d-generator)."
 ---
 
 # Three.js Image Generator
@@ -19,16 +19,20 @@ Resolve `<this-skill-dir>` from the actual loaded skill file. Resolve sibling sk
 
 For premium graphics work with generation in scope, generate the high-value 2D surfaces rather than defaulting to hand-coded CSS and flat colors. Respect explicitly procedural art and external-service restrictions. Choose assets from the game's design, not a fixed quota of logos, skies, or icons.
 
-## API key
+## Select the image route
 
-The script reads `--api-key` or `GEMINI_API_KEY`. Keys never go in skill files, game code, or reports.
+When the task does not require Gemini, prefer a suitable authorized host-native image generation/editing tool if it meets the asset requirements and its actual output can be saved or transferred into the game project. Preserve the prompt patterns and inspect the resulting file, alpha, size, and integration; do not assume Gemini-only controls or capabilities. A generated preview without accessible project bytes is not an integrated runtime asset. If Gemini is required, retain the original commands and use them only when the helper, network, credentials, and approved scope are available. Do not switch a provider-specific request silently.
+
+## API key (Gemini route)
+
+Use a securely configured `GEMINI_API_KEY` in the active environment. The CLI supports `--api-key`, but never pass actual secrets in agent command arguments. External generation and input-image transfer require the appropriate authorization.
 
 ```bash
 uv run <this-skill-dir>/scripts/generate_image.py probe             # GEMINI_API_KEY=SET|MISSING
 uv run <this-skill-dir>/scripts/generate_image.py probe --validate  # verifies key + model access (no image credits)
 ```
 
-Keys defined only in a shell profile can be absent from the process env. If the plain probe unexpectedly prints MISSING, use `threejs-game-director/scripts/probe_asset_credentials.sh`, which sources the profile and probes all three providers.
+A MISSING probe result describes only the active environment. If neither an authorized Gemini route nor a suitable host-native tool is available, report that limitation and continue with appropriate procedural or existing licensed assets if permitted. Do not invent generated files or ask for a key in chat.
 
 ## Models and Aspect Ratios
 

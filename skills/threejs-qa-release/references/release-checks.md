@@ -14,6 +14,10 @@ Apply the full list for a release or a complete game. For a narrow change select
 - DPR and frame time acceptable on the mobile tier.
 - Desktop input still works unless it was intentionally removed.
 
+## Core-loop coverage
+
+Verify the actual declared loop and its applicable outcomes, including the next legal action. Discrete-action and untimed games use the state and interaction checks in `threejs-gameplay-systems/references/genre-design.md`; use the corresponding real-input bot assertions for release-ready claims. Do not add timers, loss, or numerical score just for QA, and do not excuse missing required checks by calling them inapplicable.
+
 ## Production release
 
 - Production build passes, and the production preview or static server is the thing actually tested.

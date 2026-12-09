@@ -89,9 +89,9 @@ Background tools, subagents, native async execution, user-steering delivery, and
 
 ## Optional API Keys
 
-The core Three.js skills work without paid API keys. When keys are genuinely missing or credits are exhausted, the director continues with procedural/local assets and reports the affected limitation. Temporary failures trigger bounded recovery of the existing job, not an immediate downgrade or duplicate paid submission. Explicitly procedural or no-external-service requests remain procedural. Add keys only when you want the agent to generate external models, images, or audio.
+The core Three.js skills work without paid API keys. When an authorized provider route is unavailable, credentials are missing in the active environment, or credits are exhausted, the director continues independent work and uses appropriate native, procedural, or licensed local assets within scope, reporting the affected limitation. Temporary failures trigger bounded recovery of the existing job, not an immediate downgrade or duplicate paid submission. Explicitly procedural or no-external-service requests remain procedural. Add keys only when you want the agent to generate external models, images, or audio.
 
-Never commit API keys or put them in browser-side game code. These skills use provider APIs from local agent tooling, then save generated assets into your game project.
+Never commit API keys or put them in browser-side game code, agent command arguments, or chat. A configured key is not authorization to transfer assets or incur charges. These skills use provider APIs from local agent tooling, then save generated assets into your game project.
 
 | Provider | Skill | Environment variable | Use cases | Key setup |
 | --- | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ Never commit API keys or put them in browser-side game code. These skills use pr
 | Gemini image API | `threejs-image-generator` | `GEMINI_API_KEY` | Concept art, image-to-3D source images, texture references, decals, skies, backgrounds, icons, logos, GUI art, title/menu art. | [Gemini API key docs](https://ai.google.dev/gemini-api/docs/api-key) and [Google AI Studio keys](https://aistudio.google.com/app/apikey). |
 | ElevenLabs API | `threejs-audio-generator` | `ELEVENLABS_API_KEY` | SFX, music tracks and loops, ambience loops, UI sounds, announcer lines, dialogue TTS, voice conversion, audio cleanup, game audio manifests. | [ElevenLabs quickstart](https://elevenlabs.io/docs/eleven-api/quickstart) and [API authentication](https://elevenlabs.io/docs/api-reference/authentication). |
 
-Set keys in your shell profile, then restart your terminal.
+Configure keys securely in the agent's execution environment before starting it. The examples below use placeholders; do not paste real keys into agent prompts or commands.
 
 macOS/Linux with `zsh` or `bash`:
 
@@ -109,7 +109,7 @@ export GEMINI_API_KEY="..."
 export ELEVENLABS_API_KEY="..."
 ```
 
-For `zsh`, put those lines in `~/.zshrc` or `~/.zprofile`. For `bash`, put them in `~/.bashrc` or `~/.bash_profile`.
+For local runners, configure exported variables through your shell or approved secret-management setup and start the agent with that environment. The skill does not source shell profiles to discover credentials.
 
 Windows PowerShell, current terminal session only:
 
@@ -129,7 +129,7 @@ Windows PowerShell, persistent for your user account:
 
 After setting persistent Windows variables, restart your terminal, Codex, Claude Code, or Antigravity so the agent process can see the new environment.
 
-The director skill includes a credential probe that sources common shell profiles before deciding a key is missing. Run it from wherever you installed the skills:
+The director skill includes a credential probe for the current execution environment. Run it from wherever you installed the skills:
 
 ```bash
 # Claude Code
@@ -140,12 +140,12 @@ bash ~/.agents/skills/threejs-game-director/scripts/probe_asset_credentials.sh
 bash ~/.gemini/config/skills/threejs-game-director/scripts/probe_asset_credentials.sh
 ```
 
-It prints `TRIPO_API_KEY=SET|MISSING` (and the same for Gemini and ElevenLabs) without ever printing key values.
+It prints `TRIPO_API_KEY=SET|MISSING` (and the same for Gemini and ElevenLabs) without printing key values. `MISSING` describes only that process's environment, and `SET` does not validate the key or authorize use. The probe no longer loads shell profiles; restart the agent with securely configured variables if necessary.
 
 Provider notes:
 
 - Tripo is optional but useful for high-value 3D surfaces that procedural code alone rarely makes premium: hero vehicles, bosses, weapons, buildings, creatures, props, and textured GLB/FBX assets.
-- Gemini image generation is optional but useful before Tripo image-to-3D and for high-quality texture, sky, icon, logo, decal, and GUI sources.
+- Gemini image generation is optional but useful before Tripo image-to-3D and for high-quality texture, sky, icon, logo, decal, and GUI sources. A suitable authorized native image tool can also be used if its output can be integrated; do not silently switch a specifically requested provider.
 - ElevenLabs is optional but useful for making games feel finished through interaction SFX, music, ambience, UI feedback, voice, and cleanup.
 - Google also supports `GOOGLE_API_KEY`, but these skills standardize on `GEMINI_API_KEY` for clarity.
 - Use provider-side key restrictions and quotas where available. ElevenLabs documents endpoint scopes, credit quotas, and secret-key handling; Google recommends environment variables and is migrating Gemini users toward auth keys.
@@ -153,14 +153,14 @@ Provider notes:
 ## Best Entry Points
 
 - Use `threejs-game-director` for complete games, major upgrades, premium polish, release-ready work, or anything broad.
-- Use `threejs-gameplay-systems` for mechanics, architecture, input, camera, physics, scoring, objectives, and game feel.
+- Use `threejs-gameplay-systems` for mechanics, architecture, real-time or turn-based/puzzle/cozy loops, input, camera, applicable physics, progression, and game feel.
 - Use `threejs-aaa-graphics-builder` when screenshots look basic or the game needs stronger models, materials, lighting, world detail, surface shaders, or render polish.
 - Use `threejs-aaa-vfx-builder` for AAA combat, ability, spell, weapon, explosion, shield, trail, boost, or environmental VFX, depth-softened particles, custom VFX shaders, and optical impact post-passes.
 - Use `threejs-game-ui-designer` for HUDs, menus, overlays, responsive layout, safe areas, icons, touch controls, and text fit.
 - Use `threejs-debug-profiler` for black screens, runtime errors, loading issues, resize/mobile bugs, performance, draw calls, triangles, textures, and memory.
 - Use `threejs-qa-release` for production builds, browser verification, screenshots, canvas pixels, mobile checks, release risk reports, and static-hosting readiness.
 - Use `threejs-3d-generator` for Tripo API text/image-to-3D models, texture, rigging, animation, conversion, and GLB/FBX game assets.
-- Use `threejs-image-generator` for Gemini-generated concepts, image-to-3D inputs, textures, decals, skies, backgrounds, icons, logos, GUI art, and title/menu art.
+- Use `threejs-image-generator` for native-tool or Gemini-generated concepts, image-to-3D inputs, textures, decals, skies, backgrounds, icons, logos, GUI art, and title/menu art.
 - Use `threejs-audio-generator` for ElevenLabs SFX, music, ambience, UI sounds, voice/TTS, voice conversion, cleanup, and Three.js audio integration.
 
 For most user-facing game requests, start with `threejs-game-director` and let it pull in the specialists.
@@ -220,14 +220,14 @@ For a complete game, the skills should gather evidence before claiming success. 
 - canvas nonblank pixel check, plus the inspector's measured metrics (color entropy, edge density, luminance contrast, render budget rows)
 - supported-viewport checks (desktop and mobile by default)
 - interaction check for the main control path
-- game design brief, core loop contract, and level/encounter plan for broad game creation
+- game design brief, core loop contract, and level/encounter/board plan for broad game creation
 - performance snapshot when graphics, assets, shaders, or post-processing changed
 - technical art budget target-vs-actuals when premium graphics changed
 - UI text-fit, overlap, safe-area, and touch-target checks when UI changed
 - visual scorecard with measured evidence for premium, AAA, showcase, or less-basic claims
 - visual test harness decision (screenshot baselines added/extended/skipped) for release-ready visual QA
-- bot playtest metrics for release-ready gameplay claims
-- generated asset paths and task IDs, or the credential probe output, when external assets are in scope
+- genre-appropriate bot playtest metrics for release-ready gameplay claims: valid and invalid actions, rule-state changes, deterministic replay, and applicable continuation/recovery for turn-based, puzzle, or cozy play; retain real-time checks for real-time components
+- generated asset paths and task IDs, or an accurate provider/tool availability and limitation report, when generated assets are in scope
 - short motion captures for animated models and signature multi-phase VFX: rig deformation, clip transitions, foot sliding, anticipation → impact → aftermath timing, and attack/contact sync
 - a current-run manifest declaring required viewport/state captures and artifact paths, with acknowledged states and a matching run ID
 
@@ -243,7 +243,7 @@ Premium/AAA claims should not rely on a static scene, placeholder cubes, generic
 - `threejs-debug-profiler`: scene/runtime/render bugs, mobile bugs, performance profiling, renderer metrics.
 - `threejs-qa-release`: browser QA, screenshots, canvas pixels with measured metrics, visual test harness, bot playtests, responsive checks, production build, release risk report.
 - `threejs-3d-generator`: Tripo API text/image-to-3D, texture, auto-rig, animation, conversion, download, checkpoint/resume, staged inspection, and Three.js import guidance.
-- `threejs-image-generator`: Gemini image generation for concepts, textures, decals, skies, icons, GUI art, and image-to-3D inputs.
+- `threejs-image-generator`: native-tool or Gemini image generation for concepts, textures, decals, skies, icons, GUI art, and image-to-3D inputs.
 - `threejs-audio-generator`: ElevenLabs-backed SFX, music, ambience, UI sounds, voice/TTS, voice conversion, cleanup, and Three.js audio integration.
 
 ## Packaged Resources
@@ -256,7 +256,7 @@ Installed skills are self-contained. They do not depend on root docs, root scaff
 - `skills/threejs-qa-release/scripts/inspect-threejs-canvas.mjs`: packaged browser/canvas inspection helper: pixel metrics and render-budget rows. `--manifest` captures every declared viewport/state in one browser and prints one summary line per capture; explicit `--state` captures require an awaited matching acknowledgment.
 - `skills/threejs-aaa-graphics-builder/assets/scorecard-anchors/`: calibration reference screenshots for the visual scorecard.
 - `skills/threejs-game-director/scripts/check_evidence.py`: `--manifest` validates a declared capture set and run ID without scanning historical reports. The legacy `--report` interface checks cited artifact files but cannot prove freshness or complete capture coverage. Neither replaces visual inspection or gameplay tests.
-- `skills/threejs-game-director/scripts/probe_asset_credentials.sh`: prints `KEY=SET|MISSING` for all three providers, sourcing the shell profile the agent process does not inherit.
+- `skills/threejs-game-director/scripts/probe_asset_credentials.sh`: prints `KEY=SET|MISSING` for all three providers in the active environment without sourcing shell profiles.
 - `scripts/`: local validation helpers for maintainers.
 - `install.sh`: local installer for working on this checkout.
 

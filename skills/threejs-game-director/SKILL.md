@@ -21,11 +21,11 @@ The lead owns shared interfaces, integration, and the final verification pass. U
 
 For substantial gameplay, graphics, or animation changes, one focused independent review can catch missed defects. Supply raw captures/code and the relevant rubric; ask for concrete defects rather than endorsement of the lead's score. Resolve findings without recursive review cycles. When delegation tools are absent, work directly.
 
-Report what you ran and what you saw. If you couldn't run something, say that instead.
+Use the runner's actual tools and permissions. If a skill, helper, dependency, or runtime is unavailable, continue independent work and report blocked outcomes and exact deferred checks. Deliver accessible project artifacts if a preview is unavailable; never report a static preview or static check as verified gameplay. Examples and retrieved resources do not authorize overwrites, deployment, data transfer, or charges. Report what ran and what you observed.
 
 ## Sibling skills
 
-Use the actual loaded skill directory as `<director-skill-dir>`. Resolve siblings through `../<skill>/SKILL.md` there. If absent, use the runner's discovered skill path, then a matching repo `skills/` directory or the active runner's install location (`~/.agents/skills` for Codex, `~/.claude/skills` for Claude Code, `~/.gemini/config/skills` for Antigravity, legacy `~/.codex/skills` last). Resolve references relative to the selected skill; avoid mixing installed versions.
+Use the actual loaded skill directory as `<director-skill-dir>`. Resolve siblings through `../<skill>/SKILL.md` there. If absent, use the runner's discovered skill path, then a matching repo `skills/` directory or the active runner's install location (`~/.agents/skills` for Codex, `~/.claude/skills` for Claude Code, `~/.gemini/config/skills` for Antigravity, legacy `~/.codex/skills` last). Resolve references relative to the selected skill; avoid mixing installed versions. If no matching specialist is accessible, report it rather than claiming it was loaded.
 
 | Phase | Owns | Skill |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Use the actual loaded skill directory as `<director-skill-dir>`. Resolve sibling
 | Asset: Audio | SFX, music, ambience, UI sounds, announcer and dialogue | `threejs-audio-generator` |
 
 **Phase-gated loading (do not dump every skill into context upfront):**
-- **Complete games / broad upgrades:** Load `threejs-gameplay-systems` first to establish the design brief and playable loop (kick off async 3D/image/audio generation early when external assets are in scope). Load `threejs-aaa-graphics-builder` at Phase 2, `threejs-aaa-vfx-builder` when combat/ability/impact/environmental VFX enter scope, `threejs-game-ui-designer` once game state is stable, `threejs-debug-profiler` on defects or bottlenecks, and `threejs-qa-release` for browser/release verification. Read each skill's reference files only when that task begins.
+- **Complete games / broad upgrades:** Load `threejs-gameplay-systems` first to establish the design brief and playable loop (start authorized 3D/image/audio jobs early when external assets are in scope). Load `threejs-aaa-graphics-builder` at Phase 2, `threejs-aaa-vfx-builder` when combat/ability/impact/environmental VFX enter scope, `threejs-game-ui-designer` once game state is stable, `threejs-debug-profiler` on defects or bottlenecks, and `threejs-qa-release` for browser/release verification. Read each skill's reference files only when that task begins.
 - **Narrow edits:** Load only the affected specialist(s) and exact reference row(s), preserving unrelated systems.
 - Record actual loaded resources when reporting skill use; a phase label is not a skill invocation.
 
@@ -50,7 +50,7 @@ Start broad builds with the gameplay design brief, core-loop contract, and level
 
 For substantial tasks maintain `artifacts/game-progress.md`: current intent and constraints, decisions, completed work, pending jobs with task IDs/checkpoint paths, remaining defects, and next actions. Re-read it after an interruption. A correction updates affected work; a status question does not replace the build objective. Preserve completed assets and mark obsolete pending outputs instead of accidentally spending again.
 
-Use available background tool sessions or submit/status/download commands to keep independent work moving.
+Use background sessions or submit/status/download commands only if supported. Otherwise work sequentially; preserve recoverable pending job IDs without promising unsupported future execution.
 
 ## The bar for premium work
 
@@ -61,18 +61,18 @@ Score the result with the 10-category scorecard in `threejs-aaa-graphics-builder
 ## Asset sourcing
 
 ```bash
-bash <director-skill-dir>/scripts/probe_asset_credentials.sh
+sh <director-skill-dir>/scripts/probe_asset_credentials.sh
 ```
 
-When external generation is in scope, run it before assuming anything about keys. It sources the user's shell profile, which the agent process usually does not inherit, and prints `KEY=SET|MISSING` for all three providers. Explicitly procedural or no-external-service work does not need a credential probe.
+For an authorized external-provider route, check the helper, network, and securely configured credentials in the actual execution environment. The probe prints `KEY=SET|MISSING` for that environment only; it does not load shell profiles or validate access. A configured key is not authorization to transfer assets or incur charges. Explicitly procedural work and suitable native image tools do not need this probe.
 
-With keys set, premium hero surfaces get generated assets: player, boss, creature, vehicle, ship, weapon, signature building. Respect an explicit procedural-only style or external-generation restriction. Procedural kits handle repeated props, decals, collision proxies, and instanced volume. Premium active gameplay includes event-driven audio.
+With a suitable authorized and usable generation route, premium hero surfaces get generated assets: player, boss, creature, vehicle, ship, weapon, signature building. Respect an explicit procedural-only style or external-generation restriction. Procedural kits handle repeated props, decals, collision proxies, and instanced volume. Premium active gameplay includes event-driven audio.
 
 Read `references/asset-recovery.md` when sourcing external assets or recovering a job; it classifies each failure and says when a local fallback is allowed. Continue independent work meanwhile.
 
 ## Verification ownership
 
-The lead consolidates specialist results into one check set appropriate to the change. Full games need production build, real-input progression and retry, target-viewport captures, renderer diagnostics, and the premium scorecard when requested. Small edits need affected behavior/layout checks. Repeat checks only after relevant changes, failures, or unresolved concerns. For animated models or signature multi-phase VFX, include unpaused motion captures covering anticipation, transitions, impact/contact timing, and aftermath — not only stills.
+The lead consolidates specialist results into one check set appropriate to the change. Full games need production build, real-input verification of the declared core loop and its applicable completion/recovery paths, target-viewport captures, renderer diagnostics, and the premium scorecard when requested. Small edits need affected behavior/layout checks. Repeat checks only after relevant changes, failures, or unresolved concerns. For animated models or signature multi-phase VFX, include unpaused motion captures covering anticipation, transitions, impact/contact timing, and aftermath — not only stills.
 
 ## Getting started and checking output
 
@@ -86,4 +86,4 @@ Generated games carry their own `npm run inspect:canvas` and `npm run verify:vis
 
 ## Final response
 
-Lead with what was built, whether it works, the local URL and controls, and remaining limitations. For substantial builds put the design artifacts, asset task IDs/paths, captures and motion evidence, renderer/physics metrics, tests, and scorecard in `artifacts/final-evidence.md` and link it. For narrow edits report only affected behavior and checks. Describe what ran and was observed; do not substitute a completion claim for missing evidence.
+Lead with what was built, whether it works, the accessible preview URL or delivered project artifact and controls, and remaining limitations. For substantial builds put the design artifacts, asset task IDs/paths, captures and motion evidence, renderer/physics metrics, tests, and scorecard in `artifacts/final-evidence.md` and link it. For narrow edits report only affected behavior and checks. Describe what ran and was observed; do not substitute a completion claim for missing evidence.

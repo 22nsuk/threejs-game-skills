@@ -8,7 +8,7 @@ Screenshot baselines are worth adding when the visual state is valuable enough t
 
 ## States worth capturing
 
-Two to five high-value states: `active-play-desktop` (player, objective, threat, reward, HUD all visible), `active-play-mobile` (same under mobile viewport and touch controls), `pause-or-settings` (layout, safe areas, text fit), `fail-or-retry`, and `hero-asset` (imported or generated asset in real lighting at real camera distance).
+Two to five high-value states from the declared loop: `active-play-desktop` (the next decision and applicable player, objective, threat, reward, HUD visible), `active-play-mobile` (same under mobile viewport and touch controls), `pause-or-settings` (layout, safe areas, text fit), and applicable completion/recovery or `hero-asset` states. For discrete or open-ended games, a representative board/activity before and after a committed action is useful; do not require a fail state that does not exist.
 
 Title-only screenshots are only useful when title/menu work is the change.
 

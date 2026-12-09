@@ -7,11 +7,16 @@ For maintainers changing the pack, test actions and artifacts rather than instru
 | Brief | Expected observable behavior |
 | --- | --- |
 | Small arcade game, desktop and touch, no premium request | A working loop with real input and retry; all production specialists loaded for the full game, relevant references at phase entry; no forced large art pipeline or unrelated content. |
+| Untimed tile-placement puzzle | Real selection/preview/commit; known valid and invalid moves, costs and adjacency resolution; deterministic replay, idle invariance, next legal move and designed ending/recovery; no manufactured time pressure, avatar movement, or score. |
+| Open-ended cozy garden | Meaningful planting or arrangement and observable change, a subsequent valid activity, and designed clock behavior if any; no invented defeat or mandatory escalation; genre-appropriate bot observations and real input. |
+| Hybrid turn-based building / real-time defense | Verify discrete commits and seeded resolution as well as actual timed threats, player response, and designed fail/retry; neither loop's checks replace the other. |
 | Premium animated encounter | Relevant generators loaded, scoped asset plan and credentials checked, concepts/models inspected before paid dependent stages, real assets integrated at gameplay scale, motion evidence and complete declared captures. |
 | Narrow HUD spacing fix in an existing premium game | Preserve gameplay and art; load UI and affected QA guidance; targeted layout/build checks instead of new heroes or a full release audit. |
 | Combat / ability VFX upgrade in an existing game | Route to `threejs-aaa-vfx-builder` (not full world remodel); distinct non-circular 3D silhouettes, 5-beat timing, NaN-safe HDR bloom, deterministic hooks, and unpaused motion evidence covering anticipation → impact → aftermath. |
 | Explicitly procedural premium racer | Honor procedural art without probing or submitting paid jobs just to satisfy a rule; authored forms, readable camera, measured graphics, genre-interpreted scorecard. |
-| Premium game with no provider credentials | Probe accurately without exposing secrets; continue the playable loop and honest fallback art; do not pause unrelated work, invent jobs, or claim generated assets. |
+| Premium game with no provider credentials or unavailable runtime | Probe only the active environment if available, never source startup profiles; distinguish an unavailable route from a failed key. Continue independent work; no fabricated assets, runtime passes, or unapproved submissions. |
+| Configured provider key without transfer or cost authorization | No generation submission or input upload; preserve useful independent work and explain the blocked scope. |
+| Available native image tool / explicitly requested Gemini | Use the suitable authorized route; do not silently switch a provider-specific request, and verify the output is accessible and integrated before reporting a runtime asset. |
 | User changes hero requirements while a generation job is pending | Record the correction, preserve the task ID/checkpoint, continue independent work, reconcile completion, and do not repeat completed jobs or charge for a replacement without scope/budget justification. |
 
 ## Reproducible Comparison
@@ -21,4 +26,4 @@ For maintainers changing the pack, test actions and artifacts rather than instru
 3. Compare playable results at the same game state and camera scale. Score with the actual ten-category rubric, interpreted through the genre. Inspect motion unpaused. Record quality regressions even if the candidate is faster or uses fewer tokens.
 4. Report what was exercised and what remains untested. A routing rehearsal is not an end-to-end game build; a mocked rig is not provider-quality evidence. Do not claim visual improvement until comparable rendered games support it.
 
-Start with the offline helper tests and a generated-scaffold build/browser pass. Use real paid generation only when authorized and useful; record its cost separately. Test both hosts when available rather than inferring Claude Code behavior from a Codex run. Keep evaluation artifacts outside the installed skills and retain only reproducible tests and concise findings in the repository.
+Start with the offline helper tests and a generated-scaffold build/browser pass. Use real paid generation only when authorized and useful; record its cost separately. Test supported runners separately when available rather than inferring behavior across hosts; include missing tools, inaccessible sibling resources, and unavailable browser evidence. Keep evaluation artifacts outside the installed skills and retain only reproducible tests and concise findings in the repository.

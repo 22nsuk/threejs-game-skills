@@ -1,6 +1,6 @@
 # Three.js Image Generator Pairing
 
-Use `threejs-image-generator` when a strong 2D input improves `threejs-3d-generator` output or when the final asset is 2D rather than 3D. The current image provider is Google's Gemini image API.
+Use `threejs-image-generator` when a strong 2D input improves `threejs-3d-generator` output or when the final asset is 2D rather than 3D. Use its authorized native image route or Gemini route according to the asset requirements and actual tool availability.
 
 ## 2D To 3D Reference Images
 
@@ -22,7 +22,7 @@ Textures, trim sheets, decals, logos, icons, menu art, and backdrop cards go str
 
 ## 3D Generator Handoff
 
-After generating a 2D reference (use `--aspect-ratio 1:1` for props/vehicles or `3:4` for full-body T-pose characters, and repeatable `--input-image` on `gemini-nano-banana-3` / `gemini-3-pro-image` / `gemini-3.1-flash-image` to keep faction palettes consistent):
+After generating a 2D reference (use a square composition for props/vehicles or 3:4 for full-body T-pose characters; for the Gemini route, use `--aspect-ratio` and repeatable `--input-image` to keep faction palettes consistent):
 
 1. Save the image in the working project, usually `assets/concepts/`.
 2. Use the `threejs-3d-generator` `image` command with `--image <path>` (uploads via Tripo v3 `POST /v3/files` automatically).

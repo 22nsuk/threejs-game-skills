@@ -1,6 +1,6 @@
 ---
 name: threejs-gameplay-systems
-description: "Build and iterate playable Three.js game systems: starter scaffold, architecture, design briefs, core loops, level and encounter design, entities, input, camera, collision and physics, scoring, objectives, and kinesthetic game feel (hitstop, trauma shake, FOV punch, squash-stretch). Use for first playable slices, new Vite/TS/Three.js setups, mechanics, physics, and feel; not for custom 3D VFX shaders (threejs-aaa-vfx-builder) or art/lighting passes (threejs-aaa-graphics-builder)."
+description: "Build and iterate playable Three.js game systems: starter scaffold, architecture, design briefs, core loops (real-time, turn-based, puzzle, cozy/sandbox), level and encounter design, entities, input, camera, collision and physics, scoring, objectives, and kinesthetic game feel (hitstop, trauma shake, FOV punch, squash-stretch). Use for first playable slices, new Vite/TS/Three.js setups, mechanics, physics, and feel; not for custom 3D VFX shaders (threejs-aaa-vfx-builder) or art/lighting passes (threejs-aaa-graphics-builder)."
 ---
 
 # Three.js Gameplay Systems
@@ -14,7 +14,7 @@ Resolve `<this-skill-dir>` and local references from the actual loaded skill fil
 | File | Read it when |
 | --- | --- |
 | `references/game-feel.md` | tuning feel, juice, impact, hitstop, screenshake, or claiming polished gameplay |
-| `references/genre-design.md` | designing levels, arenas, tracks, waves, holes, puzzles, encounters, or difficulty curves |
+| `references/genre-design.md` | designing or verifying genre-specific loops, boards, levels, arenas, tracks, waves, holes, puzzles, encounters, or pacing |
 | `references/physics-engine-selection.md` | adding or changing physics, collision-heavy gameplay, vehicles, rolling balls, character controllers, sensors, moving platforms |
 
 ## Start here
@@ -23,33 +23,33 @@ Resolve `<this-skill-dir>` and local references from the actual loaded skill fil
 python3 <this-skill-dir>/scripts/create_threejs_game.py ./my-game
 ```
 
-Copies `assets/threejs-vite-game/`, rewrites the project name, and gives the game its own visual test and canvas inspector. `--force` copies into a non-empty directory, overwriting files that collide with the scaffold and leaving everything else in place.
+Copies `assets/threejs-vite-game/`, rewrites the project name, and gives the game its own visual test and canvas inspector. If the helper cannot run but the assets and file tools are available, copy the scaffold into a new project directory and perform the equivalent setup. `--force` overwrites colliding files in a non-empty directory; use it only with explicit authorization for that overwrite. Deliver a real source project rather than a substitute rendering when the runner cannot preview Three.js.
 
 ## Design first
 
 For broad game creation or a substantial design change, write three short artifacts or update the existing ones. A narrow mechanic fix uses the existing design and preserves unrelated systems:
 
-**Design brief.** Player promise (the fantasy in one sentence) · target feeling · primary verb · secondary verbs · what the player repeats every 5–30 seconds · what changes across 1–5 minutes · how they lose, learn, and restart · what is rewarded and what creates risk · what a better player does differently · how the next decision is communicated · non-goals for this slice.
+**Design brief.** Player promise · target feeling · primary and secondary verbs · decision cadence (seconds, turns, actions, or player-chosen milestones) · what changes across a session · meaningful constraints, trade-offs, or creative affordances · feedback, progression, and recovery where applicable · how the next decision is communicated · non-goals. Identify the loop type and use `references/genre-design.md` to choose its acceptance conditions.
 
-**Core loop contract.** `Player does [verb] to achieve [objective] while [pressure] creates risk; success gives [reward], failure causes [cost/retry].` Then prove each clause in code: the verb is mapped to real input, the objective is visible in world or HUD, pressure exists inside the first playable minute, reward changes state rather than only visuals, failure teaches what happened, and restart is fast enough to invite another attempt.
+**Core loop contract.** `Player does [verb] toward [goal or intended experience] within [rules/affordances]; [outcome and feedback] inform the next [choice/action]; [progress, ending, and recovery if designed].` Prove each applicable clause through real input: readable affordances, valid action, observable state or authored world change, feedback, and the next meaningful action. For pressure-driven real-time games, prove pressure in the first playable minute, meaningful rewards, and failure/retry. For turn-based, puzzle, or cozy/sandbox loops, prove legal decisions and consequences at their natural cadence; do not invent a timer, score, combat, defeat, or escalation to satisfy the template.
 
-**Level or encounter plan.** Spatial format · what the camera can and cannot see · player start, first decision, first threat, first reward · landmarks · how challenge escalates every 20–60 seconds or per wave/hole/lap · recovery beats · how hazards are telegraphed · which pieces are modular or parameterized.
+**Level, encounter, or board plan.** Spatial format · camera readability · initial state, first decision and consequence · landmarks/affordances · progression across time, waves, turns, puzzles, or player-selected milestones · challenge and recovery where designed · modular or parameterized content.
 
-"Explore a cool scene" is not a design brief. A brief needs decisions, pressure, feedback, and consequence.
+"Explore a cool scene" is not a design brief. Require intentional interaction, meaningful choices or creative affordances, feedback, and consequence; pressure is genre-dependent.
 
 ## Build
 
 1. Inspect existing structure, scripts, dependencies, loop, input, camera, entities, state, UI, diagnostics.
 2. Keep small ownership boundaries: `core`, `game`, `entities`, `systems`, `assets`, `ui`, `tests`.
-3. Implement in playable increments — input, state, entity, collision, feedback, HUD and audio hooks, diagnostics — so something is playable at every step.
-   Establish one representative encounter at the intended camera scale with the actual hero and feedback before expanding content. Enemy, reward, and prop variety should serve the genre's decisions, not a universal asset quota.
-4. Tune feel: movement, acceleration, camera follow and FOV, hitstop, impact feedback, cooldowns, difficulty, restart.
+3. Implement in playable increments — input, rules/state, applicable entities/collision, feedback, HUD and audio hooks, diagnostics — so something is playable at every step.
+   Establish one representative playable encounter, board, or activity at the intended camera scale with actual assets and feedback before expanding content. Enemy, reward, and prop variety should serve the genre's decisions, not a universal asset quota.
+4. Tune feel for the primary verb: movement and impact for action games; selection, preview, placement, resolution, and readable transitions for decision-based games. Add physics, timers, or restart systems only when the rules need them.
 5. Keep hot paths allocation-light and update order explicit.
-6. Route all gameplay randomness through the scaffold's seeded RNG so the deterministic test hooks keep working.
+6. Route all gameplay randomness through the scaffold's seeded RNG so deterministic test hooks keep working. In discrete-action games, keep authoritative rules independent of rendering and animation; define action acceptance and commit order, and test state transitions without a GPU as well as through real input.
 
 For coordinated work, define input intents, entity/asset interfaces, and events before delegating independent modules. Report changed behavior and local checks to the lead, who owns the consolidated browser pass. When a user changes requirements, update the existing brief and pending tasks instead of restarting completed work.
 
-Gameplay code emits typed gameplay events (cast, impact, pickup, boost, hit, fail); `threejs-aaa-vfx-builder` consumes them for layered 3D/optical VFX and `threejs-audio-generator` produces the synced runtime audio matrix.
+Gameplay code emits typed gameplay events (e.g. cast, pickup, tile placed, turn resolved, milestone reached); `threejs-aaa-vfx-builder` consumes them for layered 3D/optical VFX and `threejs-audio-generator` produces the synced runtime audio matrix.
 
 ## Stack
 
@@ -57,8 +57,8 @@ TypeScript, Vite, Three.js modules, `three/addons/...` for official controls, lo
 
 ## What goes wrong
 
-A static demo instead of a playable loop · mechanics bolted onto a scene that was built first · a core loop described but never proven through real input, pressure, reward, and fail/retry · a track or arena that decorates rather than shapes decisions · a mechanic that compiles but no input can trigger · camera and controls that lag or hide the next decision · state changes that never reach UI, audio, or VFX · abstractions built before any mechanic needed them.
+A static demo instead of a playable loop · mechanics bolted onto a scene that was built first · a core loop described but never proven through real input, its consequences, and applicable continuation/recovery paths · a track or arena that decorates rather than shapes decisions · a mechanic that compiles but no input can trigger · camera and controls that lag or hide the next decision · state changes that never reach UI, audio, or VFX · abstractions built before any mechanic needed them.
 
 ## Report
 
-Behavior and controls, the three design artifacts for broad builds, architecture choices and tuned values, changed files, and what you saw when you played it. Note the physics engine, timestep, and collider strategy when physics is in scope.
+Behavior and controls, the three design artifacts for broad builds, applicable loop checks and their actual results, architecture choices and tuned values, changed files, and what you observed during play. Note the physics engine, timestep, and collider strategy when physics is in scope.

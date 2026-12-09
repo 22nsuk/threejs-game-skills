@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-// Copy this file to tests/bot-playtest.spec.ts to enable automated playtests.
+// Real-time arena example: copy to tests/bot-playtest.spec.ts and adapt to the game.
+// For turn-based, puzzle, or cozy loops, replace the arena-specific observation
+// and assertions with declared action/state outcomes; see the QA playtest-bot
+// reference. Do not weaken applicable assertions or force scores/motion into
+// a game that does not have them.
 // The bot drives the game through scripted real input and measures whether the
 // game actually progresses: score/objective movement, player motion, softlock
 // windows, and error-free play. Adapt `INPUT_SCRIPT` to your game's controls

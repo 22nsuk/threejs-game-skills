@@ -37,7 +37,7 @@ For broad game creation or a substantial design change, write three short artifa
 
 "Explore a cool scene" is not a design brief. Require intentional interaction, meaningful choices or creative affordances, feedback, and consequence; pressure is genre-dependent.
 
-When a decision record or interview handoff exists, it is the source for these artifacts. Fill each field from the record first, write the fields it leaves open as labeled proposals, and carry its open or deferred items into the brief as open rather than as chosen defaults. Turn its acceptance criteria into the core-loop proof: name the input, state change, or outcome that will show each one through real play. If a deferred item would change the loop type, decision cadence, or win/fail structure, ask instead of designing around a guess.
+When the user already made design decisions, in a spec, a design document, planning notes, or an earlier conversation, those decisions are the source for these artifacts. Fill each field from them first, write the fields they leave unaddressed as labeled proposals, and carry choices the user explicitly left open or deferred into the brief as open rather than as chosen defaults. Turn any acceptance criteria they state into the core-loop proof: name the input, state change, or outcome that will show each one through real play. If a deferred choice would change the loop type, decision cadence, or win/fail structure, ask instead of designing around a guess.
 
 ## Build
 

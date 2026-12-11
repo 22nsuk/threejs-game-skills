@@ -3,8 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 // These cases are written for the scaffold's sample controls and HUD (touch
 // stick, Dash button, relay status line). When a game replaces them, port the
 // checks to its own controls instead of deleting the file: held input released
-// on blur, hidden tab and capture loss; independent input sources; one
-// activation per gesture; DOM writes and announcements only on change.
+// on blur, hidden tab and capture loss; independent input sources; UI/game
+// keyboard isolation; one activation per gesture; DOM writes and announcements
+// only on change.
 
 const idle = { x: 0, y: 0, dash: false };
 const state = (page: Page, delta = 0) => page.evaluate(dt => window.inputHudFixture.state(dt), delta);
@@ -134,6 +135,95 @@ test('independent held dash sources survive unrelated releases', async ({ page }
   expect((await state(page)).dash).toBe(true);
   await page.keyboard.up('ShiftLeft');
   expect(await state(page)).toEqual(idle);
+});
+
+test('UI controls own their keys without driving gameplay', async ({ page }) => {
+  await page.evaluate(() => {
+    const ui = document.createElement('div');
+    ui.innerHTML = `
+      <input id="test-text" type="text">
+      <textarea id="test-area"></textarea>
+      <select id="test-select"><option>One</option><option>Two</option></select>
+      <div id="test-edit" contenteditable="true"><span>note</span></div>
+      <button id="test-button" type="button">Other action</button>
+      <div id="test-widget" role="slider" tabindex="0" aria-valuenow="0"></div>
+      <div id="test-custom" tabindex="0">Custom widget</div>`;
+    document.body.appendChild(ui);
+    const button = document.getElementById('test-button')!;
+    button.dataset.activations = '0';
+    button.addEventListener('click', () => {
+      button.dataset.activations = String(Number(button.dataset.activations) + 1);
+    });
+    document.getElementById('test-custom')!.addEventListener('keydown', event => event.preventDefault());
+  });
+
+  for (const id of ['test-text', 'test-area', 'test-select', 'test-edit', 'test-widget', 'test-custom']) {
+    const control = page.locator(`#${id}`);
+    await control.focus();
+    for (const key of ['KeyW', 'ArrowRight', 'Space', 'ShiftLeft']) {
+      await page.keyboard.down(key);
+      expect(await state(page), `${id}: ${key}`).toEqual(idle);
+      await page.keyboard.up(key);
+    }
+  }
+  await expect(page.locator('#test-text')).toHaveValue('w ');
+  await expect(page.locator('#test-area')).toHaveValue('w ');
+  const button = page.locator('#test-button');
+  await button.focus();
+  await page.keyboard.down('Space');
+  expect(await state(page)).toEqual(idle);
+  await page.keyboard.up('Space');
+  await button.press('Enter');
+  await expect(button).toHaveAttribute('data-activations', '2');
+  await expect(button).toBeFocused();
+  expect(await state(page)).toEqual(idle);
+});
+
+test('focus changes release keyboard holds, not independent pointer input', async ({ page }) => {
+  await page.evaluate(() => {
+    const editor = document.createElement('input');
+    editor.id = 'test-editor';
+    document.body.appendChild(editor);
+    // A UI listener may consume keyup before it bubbles to the game.
+    editor.addEventListener('keyup', event => event.stopPropagation());
+  });
+  const editor = page.locator('#test-editor');
+  const dash = page.getByRole('button', { name: 'Dash' });
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('ShiftLeft');
+  expect(await state(page)).toEqual({ x: 0, y: -1, dash: true });
+  const box = (await dash.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await editor.focus();
+  expect(await state(page)).toEqual({ x: 0, y: 0, dash: true });
+  await page.keyboard.up('ShiftLeft');
+  await page.mouse.up();
+  expect(await state(page)).toEqual(idle);
+
+  // Returning focus while W is still physically held must not re-arm it on repeat.
+  await editor.evaluate(el => (el as HTMLElement).blur());
+  await page.keyboard.down('KeyW');
+  expect(await state(page)).toEqual(idle);
+  await page.keyboard.up('KeyW');
+  await page.keyboard.down('KeyW');
+  expect((await state(page)).y).toBe(-1);
+  await page.keyboard.up('KeyW');
+
+  // Dash still owns native activation even when Space was held before focus.
+  await page.keyboard.down('Space');
+  expect((await state(page)).dash).toBe(true);
+  await dash.focus();
+  expect(await state(page)).toEqual(idle);
+  await page.keyboard.up('Space');
+  // Some browsers can synthesize a click on release; exhaust any valid pulse.
+  await state(page, 1);
+  await page.keyboard.down('KeyD');
+  expect((await state(page)).x).toBe(1);
+  await dash.evaluate(el => el.addEventListener('keyup', event => event.stopPropagation(), { once: true }));
+  await page.keyboard.up('KeyD');
+  expect(await state(page)).toEqual(idle);
+  await expect(dash).toBeFocused();
 });
 
 test('touch Dash capture loss releases the active pointer', async ({ page }, info) => {

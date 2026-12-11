@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
 
+// Sample arena assertions: port real-input, rendering and motion checks to
+// the game's declared loop and controls when replacing the scaffold mechanics.
+
 type CanvasSample = {
   ok: boolean;
   reason: string;
@@ -99,6 +102,31 @@ test('live reduced motion preserves movement and is distinct from capture stabil
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.waitForFunction(() => (window.__THREE_GAME_DIAGNOSTICS__?.frame ?? 0) > 10);
+  const setCaptureComfort = (enabled: boolean) => page.evaluate(value =>
+    window.__THREE_GAME_TEST_HOOKS__!.setReducedMotion(value), enabled);
+  const assertReducedMotion = async () => {
+    // Observe new simulation frames, not the hook's immediate stabilized pose.
+    // A moving player's bob would leave the rest height within this interval.
+    const start = await page.evaluate(() => {
+      const d = window.__THREE_GAME_DIAGNOSTICS__!;
+      return { frame: d.frame, elapsed: d.elapsed };
+    });
+    await page.waitForFunction(({ frame, elapsed }) => {
+      const d = window.__THREE_GAME_DIAGNOSTICS__!;
+      if (d.frame <= frame) return false;
+      if (Math.abs(d.player.position.y - 0.06) > 1e-6) {
+        throw new Error('Decorative player bob is active under reduced motion');
+      }
+      return d.elapsed >= elapsed + 0.4 && d.player.speed > 1;
+    }, start);
+  };
+  const assertNormalMotion = async () => {
+    const frame = await page.evaluate(() => window.__THREE_GAME_DIAGNOSTICS__!.frame);
+    await page.waitForFunction(previousFrame => {
+      const d = window.__THREE_GAME_DIAGNOSTICS__!;
+      return d.frame > previousFrame && d.player.speed > 1 && Math.abs(d.player.position.y - 0.06) > 0.01;
+    }, frame);
+  };
   await page.keyboard.down('KeyW');
   try {
     await page.waitForFunction(() => {
@@ -109,13 +137,26 @@ test('live reduced motion preserves movement and is distinct from capture stabil
     await page.getByRole('button', { name: 'Dash' }).press('Enter');
     await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__!.player.speed > 6.3);
     await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__!.player.speed < 5.9);
-    await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.setReducedMotion(false));
-    await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__!.player.speed > 1);
-    expect(await page.evaluate(() => window.__THREE_GAME_DIAGNOSTICS__!.player.position.y)).toBeCloseTo(0.06, 5);
+    await setCaptureComfort(false);
+    await assertReducedMotion();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.waitForFunction(() => Math.abs(window.__THREE_GAME_DIAGNOSTICS__!.player.position.y - 0.06) > 0.01);
-    await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.setReducedMotion(true));
+    await assertNormalMotion();
+
+    await setCaptureComfort(true);
     expect(await page.evaluate(() => window.__THREE_GAME_DIAGNOSTICS__!.player.position.y)).toBeCloseTo(0.06, 5);
+    await assertReducedMotion();
+    await setCaptureComfort(false);
+    await assertNormalMotion();
+
+    // The latest system setting wins when the capture override is released,
+    // even when the preference changed while the override was active.
+    await setCaptureComfort(true);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await assertReducedMotion();
+    await setCaptureComfort(false);
+    await assertReducedMotion();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await assertNormalMotion();
   } finally {
     await page.keyboard.up('KeyW');
   }

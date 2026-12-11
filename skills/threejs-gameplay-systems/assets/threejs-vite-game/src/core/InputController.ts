@@ -9,6 +9,18 @@ type PointerState = {
 };
 
 const DASH_ACTIVATION_SECONDS = 0.18;
+const UI_CONTROL_SELECTOR = [
+  'input', 'textarea', 'select', 'button', 'a[href]', 'summary',
+  '[role~="button"]', '[role~="link"]', '[role~="textbox"]', '[role~="searchbox"]',
+  '[role~="combobox"]', '[role~="slider"]', '[role~="spinbutton"]', '[role~="listbox"]',
+  '[role~="checkbox"]', '[role~="radio"]', '[role~="switch"]', '[role~="option"]',
+  '[role~="menuitem"]', '[role~="menuitemcheckbox"]', '[role~="menuitemradio"]', '[role~="tab"]',
+].join(',');
+
+function isUiControl(target: EventTarget): boolean {
+  return target instanceof Element && (target.matches(UI_CONTROL_SELECTOR) ||
+    (target instanceof HTMLElement && target.isContentEditable));
+}
 
 export class InputController {
   private readonly keys = new Set<string>();
@@ -26,14 +38,32 @@ export class InputController {
   private dashPulseRemaining = 0;
 
   private readonly onKeyDown = (event: KeyboardEvent) => {
-    // Let the focused button handle Space/Enter natively, without a second
-    // gameplay shortcut activation. Movement and Shift remain available.
-    if (event.target === this.dashButton && (event.code === 'Space' || event.code === 'Enter')) return;
+    // Repeats must not re-arm keys cleared by a focus change. Custom widgets
+    // can consume their own shortcuts before this bubbling listener runs.
+    if (event.defaultPrevented || event.isComposing || event.repeat) return;
+    const path = event.composedPath();
+    if (path.includes(this.dashButton)) {
+      // Native activation owns Space/Enter; movement and Shift still work.
+      if (event.code === 'Space' || event.code === 'Enter') return;
+    } else if (path.some(isUiControl)) {
+      return;
+    }
     this.keys.add(event.code);
   };
 
   private readonly onKeyUp = (event: KeyboardEvent) => {
+    // Release regardless of current focus or whether UI consumes keyup.
     this.keys.delete(event.code);
+  };
+
+  private readonly onFocusIn = (event: FocusEvent) => {
+    const path = event.composedPath();
+    if (path.includes(this.dashButton)) {
+      this.keys.delete('Space');
+    } else if (path.some(isUiControl)) {
+      // Only keyboard holds lose ownership here; pointer holds remain independent.
+      this.keys.clear();
+    }
   };
 
   private readonly onStickDown = (event: PointerEvent) => {
@@ -104,7 +134,8 @@ export class InputController {
     private readonly dashButton: HTMLElement,
   ) {
     window.addEventListener('keydown', this.onKeyDown);
-    window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('keyup', this.onKeyUp, true);
+    document.addEventListener('focusin', this.onFocusIn, true);
     window.addEventListener('blur', this.onReleaseAll);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
     this.stick.addEventListener('pointerdown', this.onStickDown);
@@ -143,7 +174,8 @@ export class InputController {
 
   dispose(): void {
     window.removeEventListener('keydown', this.onKeyDown);
-    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('keyup', this.onKeyUp, true);
+    document.removeEventListener('focusin', this.onFocusIn, true);
     window.removeEventListener('blur', this.onReleaseAll);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.stick.removeEventListener('pointerdown', this.onStickDown);

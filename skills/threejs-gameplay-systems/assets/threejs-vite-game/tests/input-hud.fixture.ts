@@ -1,3 +1,7 @@
+// The spec replaces src/main.ts, which is the only module that loads the
+// stylesheet. Import it here so the controls have their real size, layout and
+// touch-action; unstyled, the stick has no height and cannot be pressed.
+import '../src/styles.css';
 import { Vector2 } from 'three';
 import { InputController } from '../src/core/InputController';
 import { Hud } from '../src/systems/Hud';

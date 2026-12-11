@@ -212,7 +212,7 @@ For big events, a brief DOM overlay can communicate impact in lightweight arcade
 
 - Pair **hitstop (60–90ms)** with `threejs-aaa-vfx-builder`'s **pre-impact hold + 1–3 frame optical impact frame** and **radial shockwave** so the freeze frames an unmistakable visual peak.
 - Drive VFX systems with the **real** render delta during impact frames/shockwaves (or a dedicated effect clock) while simulation crawls under `gameplayDelta`.
-- Gate strobing impact frames and heavy camera shake behind `setReducedMotion(true)`.
+- Gate strobing impact frames and heavy camera shake behind the effective Motion Comfort policy below (the player's live preference, or the `setReducedMotion(true)` capture override), not behind the capture hook alone.
 
 ## Pickup Pop
 

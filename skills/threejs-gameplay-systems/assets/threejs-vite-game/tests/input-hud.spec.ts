@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// These cases are written for the scaffold's sample controls and HUD (touch
+// stick, Dash button, relay status line). When a game replaces them, port the
+// checks to its own controls instead of deleting the file: held input released
+// on blur, hidden tab and capture loss; independent input sources; one
+// activation per gesture; DOM writes and announcements only on change.
+
 const idle = { x: 0, y: 0, dash: false };
 const state = (page: Page, delta = 0) => page.evaluate(dt => window.inputHudFixture.state(dt), delta);
 
@@ -63,6 +69,7 @@ test('blur and hidden tab release keys; normal input resumes', async ({ page }) 
 
 test('stick capture loss clears movement and allows a new drag', async ({ page }) => {
   const stick = page.locator('#touch-stick');
+  await expect(stick).toBeVisible();
   await rememberPointer(page, '#touch-stick');
   const box = (await stick.boundingBox())!;
   const x = box.x + box.width / 2, y = box.y + box.height / 2;

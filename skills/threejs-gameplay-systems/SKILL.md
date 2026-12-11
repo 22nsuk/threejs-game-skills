@@ -25,6 +25,8 @@ python3 <this-skill-dir>/scripts/create_threejs_game.py ./my-game
 
 Copies `assets/threejs-vite-game/`, rewrites the project name, and gives the game its own visual test and canvas inspector. If the helper cannot run but the assets and file tools are available, copy the scaffold into a new project directory and perform the equivalent setup. `--force` overwrites colliding files in a non-empty directory; use it only with explicit authorization for that overwrite. Deliver a real source project rather than a substitute rendering when the runner cannot preview Three.js.
 
+The scaffold's `tests/input-hud.spec.ts` and its fixture check the sample controls and HUD (touch stick, Dash button, relay status line). `npm run build` typechecks `tests/` and `npm run verify:visual` runs that spec, so replacing those controls or changing the `InputController` or `Hud` API breaks one or both. Port the checks to the game's own controls rather than deleting them or keeping the sample controls to stay green: held input released on blur, hidden tab and pointer-capture loss; independent input sources; one activation per gesture; DOM writes and announcements only on change. Drop a case only when the game has no counterpart, and say so.
+
 ## Design first
 
 For broad game creation or a substantial design change, write three short artifacts or update the existing ones. A narrow mechanic fix uses the existing design and preserves unrelated systems:

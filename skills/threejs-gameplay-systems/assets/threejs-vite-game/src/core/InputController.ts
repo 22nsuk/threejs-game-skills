@@ -70,13 +70,12 @@ export class InputController {
       this.keys.delete(event.code);
       return;
     }
-    // Ctrl/Alt/Meta combinations stay with the browser and OS: they never arm
-    // a key or cancel its default, so these modifiers cannot be gameplay
-    // bindings without changing this rule. A Ctrl/Alt repeat keeps a key that
-    // was already held. Meta releases it, because macOS browsers can withhold
-    // the keyup of a key held with Command.
-    if (event.ctrlKey || event.metaKey || event.altKey) {
-      if (event.metaKey || !event.repeat) this.keys.delete(event.code);
+    // Modified shortcuts stay with the browser/OS. Ctrl/Alt repeats retain
+    // an existing hold, but cannot start one. Meta invalidates keyboard holds
+    // in the capture listener below, independently of gameplay-key routing.
+    if (event.metaKey) return;
+    if (event.ctrlKey || event.altKey) {
+      if (!event.repeat) this.keys.delete(event.code);
       return;
     }
     // Prevent scrolling only after accepting a game-owned key. A separate
@@ -86,8 +85,16 @@ export class InputController {
     if (!event.repeat) this.keys.add(event.code);
   };
 
-  private readonly onKeyUp = (event: KeyboardEvent) => {
-    this.keys.delete(event.code);
+  // Observe releases before UI handlers can stop propagation. Command can
+  // suppress other keys' keyup on macOS, so either Meta transition (or any
+  // observed Meta-modified event) invalidates all keyboard holds immediately.
+  // Do not clear independent pointer holds or already accepted button pulses.
+  private readonly onKeyRelease = (event: KeyboardEvent) => {
+    if (event.metaKey || event.key === 'Meta' || event.code === 'MetaLeft' || event.code === 'MetaRight') {
+      this.keys.clear();
+    } else if (event.type === 'keyup') {
+      this.keys.delete(event.code);
+    }
   };
 
   private readonly onFocusIn = (event: FocusEvent) => {
@@ -165,9 +172,9 @@ export class InputController {
     private readonly knob: HTMLElement,
     private readonly dashButton: HTMLElement,
   ) {
+    window.addEventListener('keydown', this.onKeyRelease, true);
+    window.addEventListener('keyup', this.onKeyRelease, true);
     window.addEventListener('keydown', this.onKeyDown);
-    // Capture releases even when a widget stops keyup propagation.
-    window.addEventListener('keyup', this.onKeyUp, true);
     document.addEventListener('focusin', this.onFocusIn, true);
     window.addEventListener('blur', this.onReleaseAll);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
@@ -213,8 +220,9 @@ export class InputController {
   }
 
   dispose(): void {
+    window.removeEventListener('keydown', this.onKeyRelease, true);
+    window.removeEventListener('keyup', this.onKeyRelease, true);
     window.removeEventListener('keydown', this.onKeyDown);
-    window.removeEventListener('keyup', this.onKeyUp, true);
     document.removeEventListener('focusin', this.onFocusIn, true);
     window.removeEventListener('blur', this.onReleaseAll);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);

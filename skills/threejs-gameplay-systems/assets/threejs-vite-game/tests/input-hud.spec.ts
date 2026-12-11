@@ -6,6 +6,14 @@ import { expect, test, type Page } from '@playwright/test';
 const idle = { x: 0, y: 0, dash: false };
 const state = (page: Page, delta = 0) => page.evaluate(dt => window.inputHudFixture.state(dt), delta);
 
+async function observeKeyPrevention(page: Page) {
+  // Registered after the controller: observe whether the game claimed the key.
+  await page.evaluate(() => window.addEventListener('keydown', event => {
+    document.body.dataset.keyPrevented = String(event.defaultPrevented);
+  }));
+  return page.locator('body');
+}
+
 async function rememberPointer(page: Page, selector: string) {
   await page.locator(selector).evaluate(el => {
     el.addEventListener('pointerdown', event => {
@@ -191,15 +199,8 @@ test('UI controls own their keys without driving gameplay', async ({ page }) => 
 });
 
 test('only game-owned keys prevent scrolling; native UI activation still works', async ({ page }) => {
-  await page.evaluate(() => {
-    const canvas = document.getElementById('game-canvas')!;
-    canvas.tabIndex = 0;
-    // Registered after the controller: observe whether the game claimed the key.
-    window.addEventListener('keydown', event => {
-      document.body.dataset.keyPrevented = String(event.defaultPrevented);
-    });
-  });
-  const body = page.locator('body');
+  await page.locator('#game-canvas').evaluate(el => { (el as HTMLElement).tabIndex = 0; });
+  const body = await observeKeyPrevention(page);
   const dash = page.getByRole('button', { name: 'Dash' });
   for (const target of ['body', '#game-canvas']) {
     if (target !== 'body') await page.locator(target).focus();
@@ -231,29 +232,8 @@ test('only game-owned keys prevent scrolling; native UI activation still works',
   expect((await state(page, 0.2)).dash).toBe(true);
   expect(await state(page)).toEqual(idle);
   await expect(dash).toBeFocused();
-  // Preserve browser shortcuts instead of claiming modified scroll keys.
-  await page.locator('#game-canvas').focus();
-  await page.keyboard.down('ControlLeft');
-  await page.keyboard.down('ArrowUp');
-  await expect(body).toHaveAttribute('data-key-prevented', 'false');
-  expect(await state(page)).toEqual(idle);
-  await page.keyboard.up('ArrowUp');
-  await page.keyboard.up('ControlLeft');
-  // A Ctrl/Alt repeat of a key that was already held keeps the hold unclaimed.
-  await page.keyboard.down('ArrowUp');
-  await page.keyboard.down('ControlLeft');
-  await page.keyboard.down('ArrowUp');
-  await expect(body).toHaveAttribute('data-key-prevented', 'false');
-  expect(await state(page)).toEqual({ x: 0, y: -1, dash: false });
-  await page.keyboard.up('ControlLeft');
-  // Meta releases it: macOS browsers can withhold that key's keyup.
-  await page.keyboard.down('MetaLeft');
-  await page.keyboard.down('ArrowUp');
-  await expect(body).toHaveAttribute('data-key-prevented', 'false');
-  expect(await state(page)).toEqual(idle);
-  await page.keyboard.up('MetaLeft');
-  await page.keyboard.up('ArrowUp');
   // A prior consumer, even at page level, has already claimed the event.
+  await page.locator('#game-canvas').focus();
   await page.evaluate(() => document.addEventListener('keydown', event => {
     if (event.code === 'ArrowLeft') event.preventDefault();
   }));
@@ -264,6 +244,124 @@ test('only game-owned keys prevent scrolling; native UI activation still works',
   await page.keyboard.down('ArrowLeft');
   expect(await state(page)).toEqual(idle);
   await page.keyboard.up('ArrowLeft');
+});
+
+test('Ctrl and Alt retain existing holds but never start modified gameplay keys', async ({ page }) => {
+  const body = await observeKeyPrevention(page);
+  const canvas = page.locator('#game-canvas');
+  await canvas.evaluate(el => { (el as HTMLElement).tabIndex = 0; });
+  await canvas.focus();
+  for (const modifier of ['ControlLeft', 'AltLeft']) {
+    await page.keyboard.down(modifier);
+    await page.keyboard.down('ArrowUp');
+    await expect(body).toHaveAttribute('data-key-prevented', 'false');
+    expect(await state(page), modifier).toEqual(idle);
+    await page.keyboard.up('ArrowUp');
+    await page.keyboard.up(modifier);
+
+    await page.keyboard.down('ArrowUp');
+    await page.keyboard.down(modifier);
+    await page.keyboard.down('ArrowUp'); // repeat of an existing hold
+    await expect(body).toHaveAttribute('data-key-prevented', 'false');
+    expect(await state(page), modifier).toEqual({ x: 0, y: -1, dash: false });
+    await page.keyboard.down('ArrowRight'); // a new modified key
+    await expect(body).toHaveAttribute('data-key-prevented', 'false');
+    expect(await state(page)).toEqual({ x: 0, y: -1, dash: false });
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.up('ArrowUp');
+    expect(await state(page)).toEqual(idle);
+    await page.keyboard.up(modifier);
+    await page.keyboard.down('ArrowUp');
+    expect(await state(page)).toEqual({ x: 0, y: -1, dash: false });
+    await page.keyboard.up('ArrowUp');
+  }
+});
+
+test('Meta clears all keyboard holds immediately and stale repeats cannot restore them', async ({ page }) => {
+  const body = await observeKeyPrevention(page);
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('ShiftLeft');
+  expect(await state(page)).toEqual({ x: 0, y: -1, dash: true });
+  await page.keyboard.down('MetaLeft');
+  expect(await state(page)).toEqual(idle); // no gameplay-key repeat is needed
+  await expect(body).toHaveAttribute('data-key-prevented', 'false');
+  for (const code of ['ArrowUp', 'Space']) {
+    await page.keyboard.down(code);
+    await expect(body).toHaveAttribute('data-key-prevented', 'false');
+    expect(await state(page)).toEqual(idle);
+    await page.keyboard.up(code);
+  }
+  // Model lost W/Shift keyups: leave them held in the browser driver across
+  // Meta release, then deliver stale repeats before a genuine fresh press.
+  await page.keyboard.up('MetaLeft');
+  expect(await state(page)).toEqual(idle);
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('ShiftLeft');
+  expect(await state(page)).toEqual(idle);
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('ShiftLeft');
+  expect(await state(page)).toEqual({ x: 0, y: -1, dash: true });
+
+  // Even a UI-consumed Meta event must release keyboard holds, not a Dash
+  // pointer hold. Exercise the other Meta key without a gameplay-key repeat.
+  await page.evaluate(() => document.addEventListener('keydown', event => {
+    if (event.code === 'MetaRight') event.stopPropagation();
+  }));
+  const box = (await page.getByRole('button', { name: 'Dash' }).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.keyboard.down('MetaRight');
+  expect(await state(page)).toEqual({ x: 0, y: 0, dash: true });
+  await page.mouse.up();
+  expect(await state(page)).toEqual(idle);
+  await page.keyboard.up('MetaRight');
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  await page.keyboard.down('KeyD');
+  expect(await state(page)).toEqual({ x: 1, y: 0, dash: false });
+  await page.keyboard.up('KeyD');
+});
+
+test('observed Meta events recover missed transitions without dropping stick capture', async ({ page }) => {
+  const stickControl = page.locator('#touch-stick');
+  const box = (await stickControl.boundingBox())!;
+  await rememberPointer(page, '#touch-stick');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+  const pointerOnly = await state(page);
+  expect(pointerOnly.x).toBeGreaterThan(0.4);
+  const captured = () => stickControl.evaluate(el => el.hasPointerCapture(Number((el as HTMLElement).dataset.pointerId)));
+  expect(await captured()).toBe(true);
+
+  // Model missing Meta keydown: a modified event or Meta keyup is the first
+  // observable evidence of Command. Include a non-gameplay code and stop
+  // propagation at the target to exercise release rather than key acceptance.
+  for (const eventType of ['keydown', 'keyup']) {
+    await page.keyboard.down('KeyW');
+    await page.keyboard.down('ShiftLeft');
+    expect((await state(page)).dash).toBe(true);
+    await page.evaluate(type => {
+      const target = document.activeElement!;
+      target.addEventListener(type, event => event.stopPropagation(), { once: true });
+      const modified = type === 'keydown';
+      target.dispatchEvent(new KeyboardEvent(type, {
+        key: modified ? 'x' : 'Meta', code: modified ? 'KeyX' : 'MetaLeft',
+        metaKey: modified, bubbles: true, cancelable: true,
+      }));
+    }, eventType);
+    expect(await state(page)).toEqual(pointerOnly);
+    expect(await captured()).toBe(true);
+    await page.keyboard.up('KeyW');
+    await page.keyboard.up('ShiftLeft');
+  }
+  await page.mouse.up();
+  expect(await state(page)).toEqual(idle);
+  await page.keyboard.down('KeyW');
+  expect(await state(page)).toEqual({ x: 0, y: -1, dash: false });
+  await page.keyboard.up('KeyW');
 });
 
 test('consumed UI keys and stronger scopes win over activation-only controls', async ({ page }) => {

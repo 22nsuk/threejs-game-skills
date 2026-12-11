@@ -4,8 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 // stick, Dash button, relay status line). When a game replaces them, port the
 // checks to its own controls instead of deleting the file: held input released
 // on blur, hidden tab and capture loss; independent input sources; UI/game
-// keyboard isolation; one activation per gesture; DOM writes and announcements
-// only on change.
+// keyboard isolation (activation-only controls keep movement available);
+// one activation per gesture; DOM writes and announcements only on change.
 
 const idle = { x: 0, y: 0, dash: false };
 const state = (page: Page, delta = 0) => page.evaluate(dt => window.inputHudFixture.state(dt), delta);
@@ -147,7 +147,10 @@ test('UI controls own their keys without driving gameplay', async ({ page }) => 
       <div id="test-edit" contenteditable="true"><span>note</span></div>
       <button id="test-button" type="button">Other action</button>
       <div id="test-widget" role="slider" tabindex="0" aria-valuenow="0"></div>
-      <div id="test-custom" tabindex="0">Custom widget</div>`;
+      <div id="test-custom" tabindex="0">Custom widget</div>
+      <div role="dialog" aria-modal="true" aria-label="Test dialog">
+        <button id="test-dialog-button" type="button">Close</button>
+      </div>`;
     document.body.appendChild(ui);
     const button = document.getElementById('test-button')!;
     button.dataset.activations = '0';
@@ -157,7 +160,9 @@ test('UI controls own their keys without driving gameplay', async ({ page }) => 
     document.getElementById('test-custom')!.addEventListener('keydown', event => event.preventDefault());
   });
 
-  for (const id of ['test-text', 'test-area', 'test-select', 'test-edit', 'test-widget', 'test-custom']) {
+  // Editing, value and custom widgets own every key, and so does a dialog's button.
+  const owners = ['test-text', 'test-area', 'test-select', 'test-edit', 'test-widget', 'test-custom', 'test-dialog-button'];
+  for (const id of owners) {
     const control = page.locator(`#${id}`);
     await control.focus();
     for (const key of ['KeyW', 'ArrowRight', 'Space', 'ShiftLeft']) {
@@ -177,12 +182,40 @@ test('UI controls own their keys without driving gameplay', async ({ page }) => 
   await expect(button).toHaveAttribute('data-activations', '2');
   await expect(button).toBeFocused();
   expect(await state(page)).toEqual(idle);
+  // An activation-only control outside a dialog owns Space/Enter, not movement or Shift.
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('ShiftLeft');
+  expect(await state(page)).toEqual({ x: 0, y: -1, dash: true });
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  expect(await state(page)).toEqual(idle);
+  await expect(button).toHaveAttribute('data-activations', '2');
+});
+
+test('scroll prevention outside UI does not consume gameplay keys', async ({ page }) => {
+  // A document listener runs before the controller's window listener.
+  await page.evaluate(() => document.addEventListener('keydown', event => {
+    if (event.code === 'Space' || event.code.startsWith('Arrow')) event.preventDefault();
+  }));
+  await page.keyboard.down('ArrowUp');
+  await page.keyboard.down('Space');
+  expect(await state(page)).toEqual({ x: 0, y: -1, dash: true });
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.up('Space');
+  expect(await state(page)).toEqual(idle);
+  await page.getByRole('button', { name: 'Dash' }).focus();
+  await page.keyboard.down('ArrowRight');
+  expect(await state(page)).toEqual({ x: 1, y: 0, dash: false });
+  await page.keyboard.up('ArrowRight');
+  expect(await state(page)).toEqual(idle);
 });
 
 test('focus changes release keyboard holds, not independent pointer input', async ({ page }) => {
   await page.evaluate(() => {
     const editor = document.createElement('input');
     editor.id = 'test-editor';
+    // Fixed in view, so focusing it cannot scroll the page under the held mouse.
+    editor.style.cssText = 'position:fixed;top:0;left:0';
     document.body.appendChild(editor);
     // A UI listener may consume keyup before it bubbles to the game.
     editor.addEventListener('keyup', event => event.stopPropagation());

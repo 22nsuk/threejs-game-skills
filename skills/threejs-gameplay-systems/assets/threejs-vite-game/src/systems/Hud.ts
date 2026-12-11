@@ -5,16 +5,16 @@ export class Hud {
   private readonly statusLine = this.getElement('#status-line');
 
   setTarget(target: number): void {
-    this.targetValue.textContent = String(target);
+    this.setText(this.targetValue, String(target));
   }
 
   update(score: number, target: number, elapsed: number, complete: boolean): void {
-    this.scoreValue.textContent = String(score);
-    this.targetValue.textContent = String(target);
+    this.setText(this.scoreValue, String(score));
+    this.setText(this.targetValue, String(target));
     const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
     const seconds = Math.floor(elapsed % 60).toString().padStart(2, '0');
-    this.timerValue.textContent = `${minutes}:${seconds}`;
-    this.statusLine.textContent = complete ? 'Relay grid online' : 'Collect relays';
+    this.setText(this.timerValue, `${minutes}:${seconds}`);
+    this.setText(this.statusLine, complete ? 'Relay grid online' : 'Collect relays');
   }
 
   flashPickup(): void {
@@ -26,6 +26,12 @@ export class Hud {
       ],
       { duration: 220, easing: 'ease-out' },
     );
+  }
+
+  // update() runs every frame. Writing only on change keeps the status live
+  // region to real announcements and avoids rebuilding text nodes per frame.
+  private setText(element: HTMLElement, value: string): void {
+    if (element.textContent !== value) element.textContent = value;
   }
 
   private getElement(selector: string): HTMLElement {

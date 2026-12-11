@@ -9,35 +9,37 @@ type PointerState = {
 };
 
 const DASH_ACTIVATION_SECONDS = 0.18;
-// Text entry, value, list and group-navigation controls own every key, and so
-// does anything inside a dialog. An explicit role wins over the native tag.
-const KEY_OWNER_SELECTOR = [
-  'textarea', 'select', 'dialog', '[aria-modal="true"]',
+const KEYS = {
+  left: ['KeyA', 'ArrowLeft'],
+  right: ['KeyD', 'ArrowRight'],
+  up: ['KeyW', 'ArrowUp'],
+  down: ['KeyS', 'ArrowDown'],
+  dash: ['Space', 'ShiftLeft', 'ShiftRight'],
+} as const;
+const GAMEPLAY_CODES: ReadonlySet<string> = new Set(Object.values(KEYS).flat());
+
+// Native editing/value controls and common composite widgets own all keys.
+// Mark other UI regions with data-game-keys="ui" before moving focus into them.
+const UI_SCOPE_SELECTOR = [
+  '[data-game-keys="ui"]', 'textarea', 'select', 'dialog', '[aria-modal="true"]',
   '[role~="dialog"]', '[role~="alertdialog"]',
   '[role~="textbox"]', '[role~="searchbox"]', '[role~="combobox"]', '[role~="slider"]',
-  '[role~="spinbutton"]', '[role~="listbox"]', '[role~="radio"]', '[role~="option"]',
-  '[role~="menuitem"]', '[role~="menuitemcheckbox"]', '[role~="menuitemradio"]', '[role~="tab"]',
+  '[role~="spinbutton"]', '[role~="listbox"]', '[role~="option"]',
+  '[role~="menu"]', '[role~="menubar"]', '[role~="menuitem"]',
+  '[role~="menuitemcheckbox"]', '[role~="menuitemradio"]', '[role~="toolbar"]',
+  '[role~="tree"]', '[role~="treeitem"]', '[role~="grid"]', '[role~="treegrid"]',
+  '[role~="radiogroup"]', '[role~="radio"]', '[role~="tablist"]', '[role~="tab"]',
 ].join(',');
-// Controls that only activate own Space/Enter, like the Dash button, so a
-// focused HUD button does not take movement or Shift away from the game.
 const ACTIVATION_SELECTOR = [
   'button', 'a[href]', 'summary',
   'input[type="button"]', 'input[type="submit"]', 'input[type="reset"]', 'input[type="checkbox"]',
   '[role~="button"]', '[role~="link"]', '[role~="checkbox"]', '[role~="switch"]',
 ].join(',');
 
-type KeyOwner = 'none' | 'activation' | 'all';
+type KeyOwner = 'game' | 'activation' | 'ui';
 
-function keyOwnerOf(target: EventTarget): KeyOwner {
-  if (!(target instanceof Element)) return 'none';
-  if (target.matches(KEY_OWNER_SELECTOR) ||
-    (target instanceof HTMLElement && target.isContentEditable)) return 'all';
-  if (target.matches(ACTIVATION_SELECTOR)) return 'activation';
-  return target.matches('input') ? 'all' : 'none';
-}
-
-function isFocusedElement(target: EventTarget | undefined): boolean {
-  return target instanceof Element && target !== document.body && target !== document.documentElement;
+function uiOwnsKey(owner: KeyOwner, code: string): boolean {
+  return owner === 'ui' || (owner === 'activation' && (code === 'Space' || code === 'Enter'));
 }
 
 export class InputController {
@@ -52,44 +54,43 @@ export class InputController {
     radius: 1,
   };
 
+  private enabled = true;
   private dashPointerId: number | null = null;
   private dashPulseRemaining = 0;
 
   private readonly onKeyDown = (event: KeyboardEvent) => {
-    // Repeats must not re-arm keys cleared by a focus change.
-    if (event.isComposing || event.repeat) return;
+    if (!GAMEPLAY_CODES.has(event.code)) return;
     const path = event.composedPath();
-    const owner = this.keyOwner(path);
-    if (owner === 'all') return;
-    if (owner === 'activation') {
-      // Native activation owns Space/Enter; movement and Shift still work.
-      if (event.code === 'Space' || event.code === 'Enter') return;
-    } else if (event.defaultPrevented && isFocusedElement(path[0])) {
-      // A focused custom widget consumed its own shortcut before this bubbling
-      // listener ran. With nothing focused, a prevented default is page-scroll
-      // prevention, not key ownership.
+    // UI may move focus during a keydown handler. Do not re-arm the old
+    // context after focusin has released its keys.
+    const focusMoved = event.target instanceof Element && document.activeElement &&
+      !path.includes(document.activeElement);
+    if (!this.enabled || event.defaultPrevented || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.altKey || focusMoved ||
+        uiOwnsKey(this.keyOwner(path), event.code)) {
+      this.keys.delete(event.code);
       return;
     }
-    this.keys.add(event.code);
+    // Prevent scrolling only after accepting a game-owned key. A separate
+    // page-wide preventDefault cannot distinguish UI activation from scrolling.
+    if (event.code === 'Space' || event.code.startsWith('Arrow')) event.preventDefault();
+    // Keep a genuine hold, but never re-arm a key cleared by focus or blocking.
+    if (!event.repeat) this.keys.add(event.code);
   };
 
   private readonly onKeyUp = (event: KeyboardEvent) => {
-    // Release regardless of current focus or whether UI consumes keyup.
     this.keys.delete(event.code);
   };
 
   private readonly onFocusIn = (event: FocusEvent) => {
     const owner = this.keyOwner(event.composedPath());
-    if (owner === 'all') {
-      // Only keyboard holds lose ownership here; pointer holds remain independent.
-      this.keys.clear();
-    } else if (owner === 'activation') {
-      this.keys.delete('Space');
-      this.keys.delete('Enter');
+    for (const code of this.keys) {
+      if (uiOwnsKey(owner, code)) this.keys.delete(code);
     }
   };
 
   private readonly onStickDown = (event: PointerEvent) => {
+    if (!this.enabled || event.button !== 0 || this.pointerState.active) return;
     event.preventDefault();
     const rect = this.stick.getBoundingClientRect();
     this.pointerState.active = true;
@@ -117,11 +118,10 @@ export class InputController {
     this.releaseStick();
   };
 
-  // Losing focus never delivers the matching keyup or pointerup, so drop every
-  // held input rather than leave movement or dash stuck on.
+  // Focus/visibility loss or an explicit input block may interrupt a gesture.
   private readonly onReleaseAll = () => {
     this.keys.clear();
-    this.dashPointerId = null;
+    this.releaseDash();
     this.dashPulseRemaining = 0;
     this.releaseStick();
   };
@@ -131,7 +131,7 @@ export class InputController {
   };
 
   private readonly onDashDown = (event: PointerEvent) => {
-    if (event.button !== 0 || this.dashPointerId !== null) return;
+    if (!this.enabled || event.button !== 0 || this.dashPointerId !== null) return;
     event.preventDefault();
     this.dashPointerId = event.pointerId;
   };
@@ -139,14 +139,15 @@ export class InputController {
   private readonly onDashUp = (event: PointerEvent) => {
     if (event.pointerId !== this.dashPointerId) return;
     event.preventDefault();
-    this.dashPointerId = null;
+    this.releaseDash();
   };
 
   private readonly onDashClick = (event: MouseEvent) => {
     // Pointer clicks already used the hold path, even when a touch-generated
     // click has detail 0. Native keyboard/programmatic activation has no
     // pointer type and no click count.
-    if (event.detail === 0 && !(event instanceof PointerEvent && event.pointerType)) {
+    if (this.enabled && !event.defaultPrevented && event.detail === 0 &&
+        !(event instanceof PointerEvent && event.pointerType)) {
       this.dashPulseRemaining = DASH_ACTIVATION_SECONDS;
     }
   };
@@ -157,6 +158,7 @@ export class InputController {
     private readonly dashButton: HTMLElement,
   ) {
     window.addEventListener('keydown', this.onKeyDown);
+    // Capture releases even when a widget stops keyup propagation.
     window.addEventListener('keyup', this.onKeyUp, true);
     document.addEventListener('focusin', this.onFocusIn, true);
     window.addEventListener('blur', this.onReleaseAll);
@@ -174,12 +176,19 @@ export class InputController {
     this.dashButton.addEventListener('click', this.onDashClick);
   }
 
+  // The game context (e.g. a pause/menu controller) owns this gate. Disable
+  // before opening a blocking overlay; restore only when play is active again.
+  setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    if (!enabled) this.onReleaseAll();
+  }
+
   readMovement(target: THREE.Vector2): THREE.Vector2 {
     this.keyVector.set(0, 0);
-    if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) this.keyVector.x -= 1;
-    if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) this.keyVector.x += 1;
-    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) this.keyVector.y -= 1;
-    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) this.keyVector.y += 1;
+    if (this.hasAnyKey(KEYS.left)) this.keyVector.x -= 1;
+    if (this.hasAnyKey(KEYS.right)) this.keyVector.x += 1;
+    if (this.hasAnyKey(KEYS.up)) this.keyVector.y -= 1;
+    if (this.hasAnyKey(KEYS.down)) this.keyVector.y += 1;
 
     target.copy(this.keyVector).add(this.pointer);
     if (target.lengthSq() > 1) target.normalize();
@@ -190,7 +199,7 @@ export class InputController {
   // long enough to be consumed across frames, not just during the click event.
   readDash(delta: number): boolean {
     const active = this.dashPulseRemaining > 0 || this.dashPointerId !== null ||
-      this.keys.has('Space') || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+      this.hasAnyKey(KEYS.dash);
     this.dashPulseRemaining = Math.max(0, this.dashPulseRemaining - delta);
     return active;
   }
@@ -215,22 +224,35 @@ export class InputController {
     this.onReleaseAll();
   }
 
-  // The Dash button is activation-only whatever element a game makes it.
-  // Otherwise the strongest owner between the event target and the root wins.
+  private hasAnyKey(codes: readonly string[]): boolean {
+    for (const code of codes) if (this.keys.has(code)) return true;
+    return false;
+  }
+
+  // A UI scope always wins over activation-only controls, including Dash.
   private keyOwner(path: EventTarget[]): KeyOwner {
-    if (path.includes(this.dashButton)) return 'activation';
-    let owner: KeyOwner = 'none';
+    let owner: KeyOwner = 'game';
     for (const target of path) {
-      const own = keyOwnerOf(target);
-      if (own === 'all') return 'all';
-      if (own === 'activation') owner = 'activation';
+      if (!(target instanceof Element)) continue;
+      if (target.matches(UI_SCOPE_SELECTOR) ||
+          (target instanceof HTMLElement && target.isContentEditable)) return 'ui';
+      if (target === this.dashButton || target.matches(ACTIVATION_SELECTOR)) owner = 'activation';
+      else if (target.matches('input')) return 'ui';
     }
     return owner;
   }
 
+  private releaseDash(): void {
+    const id = this.dashPointerId;
+    this.dashPointerId = null;
+    if (id !== null && this.dashButton.hasPointerCapture(id)) this.dashButton.releasePointerCapture(id);
+  }
+
   private releaseStick(): void {
+    const id = this.pointerState.id;
     this.pointerState.active = false;
     this.pointerState.id = null;
+    if (id !== null && this.stick.hasPointerCapture(id)) this.stick.releasePointerCapture(id);
     this.pointer.set(0, 0);
     this.updateKnob();
   }

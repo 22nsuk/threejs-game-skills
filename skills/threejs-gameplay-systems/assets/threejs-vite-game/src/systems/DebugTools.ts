@@ -15,6 +15,7 @@ export class DebugTools {
     if (!enabled) return;
 
     this.gui = new GUI({ title: 'Game tuning' });
+    this.gui.domElement.dataset.gameKeys = 'ui';
     this.gui.add(tuning, 'speed', 2, 14, 0.1);
     this.gui.add(tuning, 'dashMultiplier', 1, 3, 0.05);
     this.gui.add(tuning, 'acceleration', 4, 22, 0.1);

@@ -13,7 +13,7 @@ Resolve `<this-skill-dir>` and local references from the actual loaded skill fil
 
 | File | Read it when |
 | --- | --- |
-| `references/game-feel.md` | tuning feel, juice, impact, hitstop, screenshake, or claiming polished gameplay |
+| `references/game-feel.md` | tuning feel, juice, impact, hitstop, screenshake, player motion preferences, flashes, or claiming polished gameplay |
 | `references/genre-design.md` | designing or verifying genre-specific loops, boards, levels, arenas, tracks, waves, holes, puzzles, encounters, or pacing |
 | `references/physics-engine-selection.md` | adding or changing physics, collision-heavy gameplay, vehicles, rolling balls, character controllers, sensors, moving platforms |
 
@@ -24,6 +24,10 @@ python3 <this-skill-dir>/scripts/create_threejs_game.py ./my-game
 ```
 
 Copies `assets/threejs-vite-game/`, rewrites the project name, and gives the game its own visual test and canvas inspector. If the helper cannot run but the assets and file tools are available, copy the scaffold into a new project directory and perform the equivalent setup. `--force` overwrites colliding files in a non-empty directory; use it only with explicit authorization for that overwrite. Deliver a real source project rather than a substitute rendering when the runner cannot preview Three.js.
+
+The scaffold's `tests/input-hud.spec.ts` and fixture cover controls/HUD; `tests/visual.spec.ts` covers real-input, rendering and motion integration. `npm run build` typechecks `tests/`; `npm run verify:visual` runs both specs. Port focused and whole-game assertions to the declared loop and controls, preserving applicable input lifecycle, ownership, activation, feedback, rendering and motion contracts. Follow `threejs-qa-release/references/release-checks.md` for affected checks; do not retain arena-only mechanics just to pass. Omit a case only if its underlying obligation is inapplicable, and record why.
+
+For keyboard/UI routing, follow Access and comfort in `threejs-game-ui-designer/references/ui-patterns.md`. The scaffold centralizes gameplay keys and scroll prevention in `InputController`; custom UI can declare a keyboard scope, and the game's mode controller explicitly blocks and restores gameplay input.
 
 ## Design first
 
@@ -36,6 +40,8 @@ For broad game creation or a substantial design change, write three short artifa
 **Level, encounter, or board plan.** Spatial format · camera readability · initial state, first decision and consequence · landmarks/affordances · progression across time, waves, turns, puzzles, or player-selected milestones · challenge and recovery where designed · modular or parameterized content.
 
 "Explore a cool scene" is not a design brief. Require intentional interaction, meaningful choices or creative affordances, feedback, and consequence; pressure is genre-dependent.
+
+Use earlier decisions adopted for the current task as the source for these artifacts; prefer the latest applicable decisions over superseded notes. Fill missing fields with labeled proposals, not claimed user decisions, and carry explicitly deferred choices as open. Map gameplay acceptance criteria to real-input state changes or outcomes; use appropriate separate checks for non-gameplay requirements. If a material conflict or deferred choice would change the loop type, cadence, win/fail structure, or other required outcome, ask before dependent work and continue independent work.
 
 ## Build
 

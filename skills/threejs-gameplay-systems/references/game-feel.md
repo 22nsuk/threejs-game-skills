@@ -204,7 +204,7 @@ flashHit(material: THREE.MeshStandardMaterial, peak = 2.4, durationSec = 0.22): 
 }
 ```
 
-For big events (explosion, death), a one-frame full-screen DOM white flash (`position: fixed; pointer-events: none`, `opacity: 0.8 -> 0` over ~90-120ms via `element.animate(...)`) works well for lightweight arcade games.
+For big events, a brief DOM overlay can communicate impact in lightweight arcade games. Apply Motion Comfort below to the final composited output before using flashes; a local impact cue is preferable when a flash is unnecessary.
 
 ## VFX Choreography Coupling
 
@@ -212,7 +212,7 @@ For big events (explosion, death), a one-frame full-screen DOM white flash (`pos
 
 - Pair **hitstop (60–90ms)** with `threejs-aaa-vfx-builder`'s **pre-impact hold + 1–3 frame optical impact frame** and **radial shockwave** so the freeze frames an unmistakable visual peak.
 - Drive VFX systems with the **real** render delta during impact frames/shockwaves (or a dedicated effect clock) while simulation crawls under `gameplayDelta`.
-- Gate strobing impact frames and heavy camera shake behind `setReducedMotion(true)`.
+- Gate strobing impact frames and heavy camera shake behind the effective Motion Comfort policy below (the player's live preference, or the `setReducedMotion(true)` capture override), not behind the capture hook alone.
 
 ## Pickup Pop
 
@@ -317,6 +317,12 @@ Map each event to a full feedback stack. Stronger events get more layers and hig
 - Effects driven by wall clock or fixed-timestep gameplay delta: they desync from the simulation and break during hitstop or on frame drops. Drive time-based effects from accumulated game time; drive feedback tweens/camera from the real render delta.
 - Emissive flash on a material with a black `emissive` color: nothing shows.
 - `Math.random` in any gameplay or effect path: it breaks the deterministic test hooks and screenshot baselines.
+
+## Motion Comfort
+
+Own one effective motion-comfort policy for players: initialize from `window.matchMedia('(prefers-reduced-motion: reduce)')`, honor live changes, and allow an explicit player override when settings exist. Feed that policy to camera, VFX and HUD; remove or damp nonessential shake, strobing, flashes, FOV punch and looping HUD motion while retaining readable state feedback and essential gameplay motion. Keep capture-only stabilization separate: `setReducedMotion(true)` forces the comfort gate and may freeze ambient animation for deterministic captures; `false` releases that override and restores the live player preference. Do not freeze gameplay or animation-driven state feedback as a side effect of the player preference. Verify the ordinary player path as well as the capture hook.
+
+**Flash safety is independent of comfort.** Avoid unnecessary flashes; for all settings and supported devices, limit flashes in the final composited view (scene, VFX, post-processing and DOM together), including simultaneous and repeated effects, to no more than three in any rolling one-second period unless verified below both the general and red-flash thresholds of [WCAG 2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html). Partial-screen effects are not exempt. Coordinate triggers or replace unsafe effects; do not rely on each effect's individual rate or on a player opting into reduced motion. Inspect worst-case motion at the largest supported view; when threshold evidence is unavailable, retain the conservative limit or disable the higher-rate effect. Report any remaining verification gap; disclosure alone is not evidence of safety.
 
 ## Determinism
 

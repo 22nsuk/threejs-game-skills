@@ -50,7 +50,8 @@ export class Game {
   // seed() test hook keeps screenshot baselines and bot playtests deterministic.
   private rng = createSeededRandom(1);
   private pausedForScreenshot = false;
-  private reducedMotion = false;
+  private captureReducedMotion = false;
+  private readonly motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.renderer = createRenderer(canvas);
@@ -99,10 +100,13 @@ export class Game {
     if (!this.complete) this.elapsed += delta;
 
     resizeRenderer(this.renderer, this.camera, this.tuning.maxDpr);
-    // Reduced motion freezes ambient animation time so screenshots are stable.
-    const animDelta = this.reducedMotion ? 0 : delta;
-    const animElapsed = this.reducedMotion ? 0 : elapsed;
-    this.player.update(delta, animElapsed, this.input, this.tuning, ARENA);
+    // The test hook alone freezes ambient animation time for stable captures.
+    // The live preference removes decorative player bob/HUD translation without
+    // pausing simulation or changing movement, collection, or ambient time.
+    const comfort = this.captureReducedMotion || this.motionPreference.matches;
+    const animDelta = this.captureReducedMotion ? 0 : delta;
+    const animElapsed = this.captureReducedMotion ? 0 : elapsed;
+    this.player.update(delta, comfort ? 0 : animElapsed, this.input, this.tuning, ARENA);
 
     for (const pickup of this.pickups) {
       pickup.update(animDelta, animElapsed);
@@ -112,7 +116,7 @@ export class Game {
     for (const pickup of collected) {
       this.score += 1;
       this.audio.pickup(pickup.index);
-      this.hud.flashPickup();
+      this.hud.flashPickup(comfort);
     }
 
     if (this.score >= this.pickups.length) {
@@ -273,7 +277,7 @@ export class Game {
         this.pausedForScreenshot = paused;
       },
       setReducedMotion: (enabled: boolean) => {
-        this.reducedMotion = enabled;
+        this.captureReducedMotion = enabled;
         if (enabled) {
           this.player.stabilizeVisuals();
           for (const pickup of this.pickups) pickup.stabilizeVisuals();

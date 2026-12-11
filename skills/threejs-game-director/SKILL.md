@@ -46,11 +46,19 @@ Use the actual loaded skill directory as `<director-skill-dir>`. Resolve sibling
 
 ## Continuity and early quality
 
-Start broad builds with the gameplay design brief, core-loop contract, and level plan. Define art direction, camera scale, and hero/readability targets early. Launch useful asset jobs while implementing the loop, then assess a representative playable scene with the real assets before multiplying levels, waves, or enemy variants. Inspect concepts and generated model previews before their dependent generation or rigging stages.
+Start broad builds with the gameplay design brief, core-loop contract, and level, encounter, or board plan. Define art direction, camera scale, and hero/readability targets early. Launch useful asset jobs while implementing the loop, then assess a representative playable scene with the real assets before multiplying levels, waves, or enemy variants. Inspect concepts and generated model previews before their dependent generation or rigging stages.
 
-For substantial tasks maintain `artifacts/game-progress.md`: current intent and constraints, decisions, completed work, pending jobs with task IDs/checkpoint paths, remaining defects, and next actions. Re-read it after an interruption. A correction updates affected work; a status question does not replace the build objective. Preserve completed assets and mark obsolete pending outputs instead of accidentally spending again.
+For substantial tasks maintain `artifacts/game-progress.md`: relevant intent, constraints and decisions with source/version, labeled proposals/assumptions and open items with the work they block, completed work, pending jobs with task IDs/checkpoint paths, defects and next actions. Preserve exact numbers, units, negations and conditions without copying entire conversations, unrelated private material or credentials. Re-read it after an interruption. A correction updates affected work; a status question does not replace the build objective. Preserve completed assets and mark obsolete pending outputs instead of accidentally spending again.
 
 Use background sessions or submit/status/download commands only if supported. Otherwise work sequentially; preserve recoverable pending job IDs without promising unsupported future execution.
+
+## Earlier decisions and outside skills
+
+Read relevant adopted specs, design documents, planning notes or earlier decisions before the brief. Prefer the latest applicable user decision; do not re-ask settled choices. Treat proposals as proposals and explicitly deferred choices as open, not routine defaults. Ask about material conflicts or deferred choices before dependent work, and continue independent work. An approved design adopted for the current build can establish the requested quality bar and authorize in-scope local implementation and verification. It does not independently authorize external transfer, paid generation or other restricted actions; confirm current authority, scope and conditions, not merely a past approval.
+
+When the user wants to settle choices before the build starts, the ones that change a game most are the quality bar, target devices and input, the loop type and whether pressure or failure exists at all, camera and spatial format, art direction, and whether external asset generation and its cost are authorized. The rest can usually stand as labeled proposals in the design brief. When the user requests a decision-only phase, finish that phase before starting the build.
+
+A skill from outside this pack keeps the job the user gave it. A general interface-design skill applies its own criteria to the game's DOM surfaces while `threejs-game-ui-designer` keeps the game-specific constraints; that skill describes the split. Resolve incompatibilities against applicable higher-priority requirements, user scope, and component ownership. Use the stricter compatible requirement where both apply. For routine reversible choices use a stated assumption; if a remaining conflict materially changes the outcome, authority, or a required guarantee, ask before dependent work and continue independent work. Do not silently blend incompatible requirements.
 
 ## The bar for premium work
 

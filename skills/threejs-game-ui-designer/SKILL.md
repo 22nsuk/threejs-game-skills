@@ -13,9 +13,13 @@ Preserve the user's requested scope and style. For a narrow HUD fix, retain the 
 
 ## Reference
 
-`references/ui-patterns.md` — hierarchy and required states, HUD zones, menus, touch controls, responsive constraints, style cohesion, and state wiring. Read it before designing HUDs, menus, overlays, touch controls, or responsive layout.
+`references/ui-patterns.md` — hierarchy and required states, HUD zones, menus, touch controls, responsive constraints, style cohesion, state wiring, and access and comfort. Read it before designing HUDs, menus, overlays, touch controls, or responsive layout.
 
 Load `threejs-image-generator` when logos, icons, GUI art, faction marks, menu backgrounds, or 2D HUD assets would raise the quality. `threejs-3d-generator` only for genuine 3D menu objects and diegetic props, not flat HUD elements.
+
+## With a general interface-design skill
+
+Apply any user-selected general interface-design or accessibility skill to the game's DOM surfaces using its applicable criteria and report format. Retain game-specific HUD clearance, state wiring, touch intents, canvas overlay constraints and world cohesion. Use the stricter compatible threshold for equivalent metrics and conditions. Resolve other conflicts against governing requirements, user scope and functional constraints; state routine reversible assumptions and ask before material unresolved choices. The access and comfort checks and narrowly scoped layout exceptions in `references/ui-patterns.md` apply with or without another skill.
 
 ## Workflow
 
@@ -26,6 +30,7 @@ Load `threejs-image-generator` when logos, icons, GUI art, faction marks, menu b
 5. Use stable dimensions, safe-area padding, text-fit constraints, and hover/pressed/focus/disabled states.
 6. Wire UI to game state rather than duplicating game rules inside UI code.
 7. Check text fit and overlap with the longest likely values, safe areas, touch targets, and real state changes on both viewports.
+8. Check access and comfort: text contrast against real scene backgrounds, keyboard and button activation paths, input isolation, announcements, the live player's motion setting and flash safety per `references/ui-patterns.md`.
 
 ## What goes wrong
 
@@ -33,4 +38,4 @@ A generic dashboard of stat cards · UI covering the player, threats, or the nex
 
 ## Report
 
-UI intent and states covered, files changed, target-viewport screenshots, text-fit and overlap findings, safe-area and touch-target evidence where applicable, and remaining risks. Feed these results into the lead's consolidated pass rather than rerunning unchanged game-wide checks.
+UI intent and states covered, files changed, target-viewport screenshots, text-fit and overlap findings, safe-area and touch-target evidence where applicable, access and comfort checks with what was measured, and remaining risks. Feed these results into the lead's consolidated pass rather than rerunning unchanged game-wide checks.

@@ -13,7 +13,7 @@ Resolve `<this-skill-dir>` and local references from the actual loaded skill fil
 
 | File | Read it when |
 | --- | --- |
-| `references/release-checks.md` | mobile verification, production release, performance evidence, or release-failure traps |
+| `references/release-checks.md` | mobile verification, access and comfort, UI/input or motion changes, production release, performance evidence, or release-failure traps |
 | `references/visual-test-harness.md` | screenshot baselines, visual regression, UI or generated-asset regression protection |
 | `references/playtest-bot.md` | release-ready gameplay claims, difficulty and fairness checks, or a loop never driven by scripted input |
 
@@ -26,7 +26,7 @@ For a complete game use the full pass below. For narrow edits select checks cove
 3. Confirm non-blank, visually varied canvas pixels.
 4. Capture active play on each target viewport (desktop and mobile by default), not just the title screen.
 5. Exercise the main input and declared core-loop outcomes. Verify applicable completion, fail/retry, undo or continued play, and the changed behavior. For discrete-action games, apply the state/interaction checks in `threejs-gameplay-systems/references/genre-design.md`; screenshots and test hooks alone cannot substitute for actual input.
-6. Check HUD text fit, safe areas, touch targets, and responsive layout.
+6. Check HUD text fit, safe areas, touch targets, responsive layout and applicable access/comfort conditions from `references/release-checks.md`. Include those checks in narrow UI, input, or VFX changes when affected; reuse valid specialist evidence.
 7. When audio changed: user-gesture unlock, SFX triggers, ambience loop start and stop, pause and restart cleanup, mute and volume, decode errors.
 8. Decide on a visual test harness. For premium, release-ready, UI-heavy, or generated-asset work a harness is usually worth it; say so either way.
 9. Run a genre-appropriate bot playtest for release-ready gameplay claims and report its metrics JSON. Adapt `tests/bot-playtest.template.ts` (the scaffold arena example) to the declared loop and assertions in `references/playtest-bot.md`, not merely its input script.

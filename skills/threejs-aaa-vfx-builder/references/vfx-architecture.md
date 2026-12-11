@@ -165,5 +165,5 @@ Degrade gracefully without rewriting shaders:
 Every VFX system integrated into a game with `threejs-qa-release` must honor the scaffold hooks:
 - **`seed(n)`**: seed all VFX trajectory/lightning/shard generators via `createSeededRng(n)` — never `Math.random()`.
 - **`setPausedForScreenshot(true)`**: freeze effect age `t` immediately; keep `composer.render()` active so paused screenshots capture crisp mid-climax frames.
-- **`setReducedMotion(true)`**: clamp or disable full-screen strobing impact frames (`uImpactFrame = 0`), rapid chromatic aberration, and heavy camera shake while preserving readable 3D shapes, telegraphs, and color washes.
+- **`setReducedMotion(true)`**: force the comfort gate for captures. The same gate also follows the player's live motion preference (Motion Comfort in `threejs-gameplay-systems/references/game-feel.md`), so wire effects to that one policy rather than to this hook alone. Under the gate, clamp or disable full-screen strobing impact frames (`uImpactFrame = 0`), rapid chromatic aberration, and heavy camera shake while preserving readable 3D shapes, telegraphs, and color washes. Flash safety applies whether or not the gate is on.
 - **Named VFX states**: expose representative combat states (e.g., `vfx-anticipation`, `vfx-climax`) in `setState(name)` so visual baselines can assert both silhouettes and post-pass integration.

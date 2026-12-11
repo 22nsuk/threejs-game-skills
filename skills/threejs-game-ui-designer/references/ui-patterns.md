@@ -50,6 +50,17 @@ Match the genre: arcade racers need speed and status readability, fighters need 
 
 UI reads from a single source of truth and dispatches intents rather than mutating simulation internals. It updates on pause, restart, resize, orientation, mute, fail/win, score, health, boost, combo, inventory, and accessibility changes — with no stale values after a restart.
 
+## Access and comfort
+
+These hold whether or not another interface skill is loaded. When one is, report the checks it defines in its format, apply the stricter threshold where both give one, and keep the game-specific points below.
+
+- **Text over the scene.** Measure HUD and banner text against the brightest and darkest scene content that can sit behind it during play — sky, explosions, snow, night — not against one paused frame. Reach at least 4.5:1 for normal text and 3:1 for large text (24 CSS px and up, or 18.66 CSS px and up when bold), or give the text a backing plate, scrim, or outline that guarantees it. Meter fills, cooldown rings, and control outlines that carry state need 3:1 against what is behind them.
+- **Not color alone.** Danger, reward, team, and disabled states also differ by icon, shape, label, or position.
+- **Keyboard path.** Every menu, pause, settings, fail, and win screen works from the keyboard: visible focus, focus moved into the overlay when it opens and returned when it closes, and the key that opens pause also closes it. A focused HUD button must not fire on a gameplay key: Space or Enter activates a focused button while the game reads the same key as an action, so blur the control after pointer activation or keep gameplay keys off focusable HUD.
+- **Announcements.** Use a live region only for discrete events such as a changed objective or a failed run. Keep values that change every frame or second — timers, score ticks, speed — out of it, and write a value to the DOM only when it changes. Give icon-only controls an accessible name, and never hide a container from assistive technology while it holds a focusable control.
+- **Motion and flashes.** Shake, flashes, strobing impact frames, FOV punch, and looping HUD animation follow the player's motion setting described in `threejs-gameplay-systems/references/game-feel.md`; the state they signal stays readable without them.
+- **Play view and document checks.** The play view is a fixed two-dimensional layout: verify it at the target viewports instead of reflowing it. Menus, settings, dialogs, and long text are ordinary interface content and get the ordinary text-size and narrow-width checks.
+
 ## WebGL & Chromium Overlay Traps
 
 - **Pointer-event pass-through:** Give full-screen HUD/overlay wrapper containers `pointer-events: none` and opt in with `pointer-events: auto` only on interactive buttons/controls so empty HUD margins never swallow canvas drag, aim, or OrbitControls events.
@@ -58,4 +69,4 @@ UI reads from a single source of truth and dispatches intents rather than mutati
 
 ## Recurring failures
 
-Generic stat-card HUD · nested cards and oversized decorative panels · UI covering threats, pickups, player, or the next decision · full-screen overlay containers eating canvas pointer events · text explaining controls that should have been designed as affordances · ignored safe areas · touch controls that look right but emit nothing · layout shifting as values change · debug UI shipped as player UI.
+Generic stat-card HUD · nested cards and oversized decorative panels · UI covering threats, pickups, player, or the next decision · full-screen overlay containers eating canvas pointer events · text explaining controls that should have been designed as affordances · ignored safe areas · touch controls that look right but emit nothing · layout shifting as values change · debug UI shipped as player UI · HUD text lost against bright scene content · overlays that cannot be operated from the keyboard · a timer inside a live region.

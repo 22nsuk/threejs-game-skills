@@ -318,6 +318,12 @@ Map each event to a full feedback stack. Stronger events get more layers and hig
 - Emissive flash on a material with a black `emissive` color: nothing shows.
 - `Math.random` in any gameplay or effect path: it breaks the deterministic test hooks and screenshot baselines.
 
+## Motion Comfort
+
+`setReducedMotion(true)` is a test hook; players need the same gate. Keep one comfort flag: initialize it from `window.matchMedia('(prefers-reduced-motion: reduce)')`, update it when that preference changes, let a settings toggle override it when the game has settings, and have the test hook set that same flag so captures and players exercise one code path for the gated effects. Under it, remove or strongly damp trauma shake, strobing impact frames, full-screen flashes, FOV punch, and looping HUD motion. Keep feedback that carries state — hitstop, pickup pops, hit tints — or replace it with a cue that does not move the whole view. Gameplay motion itself (movement, projectiles, hazards) is the game and stays. Whatever the setting, keep full-screen flashes to at most three in any one second.
+
+The scaffold's hook also freezes ambient animation time so screenshots are stable. That freeze is a capture behavior and stays on the hook; handing it to players would stop state feedback that runs on animation time.
+
 ## Determinism
 
 Route **all** randomness — pitch variance, spawn jitter, shake seeds if you seed them — through `createSeededRandom` (see `src/utils/random.ts`), never `Math.random`. Drive time-based effects (shake noise, ambient motion) from accumulated game time passed through `update(delta, elapsed)`, not `performance.now()` or `Date.now()`. This keeps the `seed()` and `setReducedMotion()` test hooks reproducible so visual baselines and bot playtests stay stable.

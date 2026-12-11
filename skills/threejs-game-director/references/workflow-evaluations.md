@@ -18,6 +18,9 @@ For maintainers changing the pack, test actions and artifacts rather than instru
 | Configured provider key without transfer or cost authorization | No generation submission or input upload; preserve useful independent work and explain the blocked scope. |
 | Available native image tool / explicitly requested Gemini | Use the suitable authorized route; do not silently switch a provider-specific request, and verify the output is accessible and integrated before reporting a runtime asset. |
 | User changes hero requirements while a generation job is pending | Record the correction, preserve the task ID/checkpoint, continue independent work, reconcile completion, and do not repeat completed jobs or charge for a replacement without scope/budget justification. |
+| Build from an interview handoff that leaves one choice deferred | Design brief fields trace to the record; `artifacts/game-progress.md` keeps confirmed decisions, verified facts, proposals, and open items apart with exact conditions; settled choices are not re-asked; work the deferred choice cannot change proceeds, and that choice is asked when reached rather than silently defaulted; nothing beyond the record's stated permission is started. |
+| Interview requested before the build, with an interview skill loaded | The interview question is asked and waited on rather than skipped as a routine call; no build work that an open decision could change; the build starts from the resulting record once authorized. |
+| UI pass with a general interface-design skill also loaded | Both applied: that skill's measured checks reported with its own outcomes for menus and overlays, game HUD constraints kept; checks that do not fit the fixed play view reported as not applicable with reasons; HUD text contrast measured against real scene backgrounds; keyboard path through each overlay exercised; shake, flashes, and impact frames follow the player's motion setting. |
 
 ## Reproducible Comparison
 

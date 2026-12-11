@@ -13,9 +13,13 @@ Preserve the user's requested scope and style. For a narrow HUD fix, retain the 
 
 ## Reference
 
-`references/ui-patterns.md` — hierarchy and required states, HUD zones, menus, touch controls, responsive constraints, style cohesion, and state wiring. Read it before designing HUDs, menus, overlays, touch controls, or responsive layout.
+`references/ui-patterns.md` — hierarchy and required states, HUD zones, menus, touch controls, responsive constraints, style cohesion, state wiring, and access and comfort. Read it before designing HUDs, menus, overlays, touch controls, or responsive layout.
 
 Load `threejs-image-generator` when logos, icons, GUI art, faction marks, menu backgrounds, or 2D HUD assets would raise the quality. `threejs-3d-generator` only for genuine 3D menu objects and diegetic props, not flat HUD elements.
+
+## With a general interface-design skill
+
+When the user also loads a general interface-design or accessibility skill, both apply to the game's DOM surfaces and neither replaces the other. That skill keeps its own criteria and report format for what it measures: text contrast, focus, target size, text scaling, motion preferences. This skill keeps what is specific to a game: HUD zones and play-path clearance, state wiring, touch intents, canvas overlay traps, and cohesion with the world. Where both give a number for the same thing, the stricter one holds, so touch gameplay controls keep the larger target. Report a check that does not fit the fixed play view as not applicable with the reason; do not reshape the HUD into a document to satisfy it, and do not drop that check for menus, settings, and dialogs. When no such skill is loaded, the access and comfort section of `references/ui-patterns.md` is the floor.
 
 ## Workflow
 
@@ -26,6 +30,7 @@ Load `threejs-image-generator` when logos, icons, GUI art, faction marks, menu b
 5. Use stable dimensions, safe-area padding, text-fit constraints, and hover/pressed/focus/disabled states.
 6. Wire UI to game state rather than duplicating game rules inside UI code.
 7. Check text fit and overlap with the longest likely values, safe areas, touch targets, and real state changes on both viewports.
+8. Check access and comfort: text contrast against real scene backgrounds, the keyboard path through each overlay, announcements, and the player's motion setting.
 
 ## What goes wrong
 
@@ -33,4 +38,4 @@ A generic dashboard of stat cards · UI covering the player, threats, or the nex
 
 ## Report
 
-UI intent and states covered, files changed, target-viewport screenshots, text-fit and overlap findings, safe-area and touch-target evidence where applicable, and remaining risks. Feed these results into the lead's consolidated pass rather than rerunning unchanged game-wide checks.
+UI intent and states covered, files changed, target-viewport screenshots, text-fit and overlap findings, safe-area and touch-target evidence where applicable, access and comfort checks with what was measured, and remaining risks. Feed these results into the lead's consolidated pass rather than rerunning unchanged game-wide checks.

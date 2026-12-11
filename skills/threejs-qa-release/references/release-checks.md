@@ -14,6 +14,13 @@ Apply the full list for a release or a complete game. For a narrow change select
 - DPR and frame time acceptable on the mobile tier.
 - Desktop input still works unless it was intentionally removed.
 
+## Access and comfort
+
+- HUD and banner text stays readable over the brightest and darkest scene content that reaches it during play.
+- Menus, pause, settings, and end screens work from the keyboard with visible focus, and a focused control does not also fire on a gameplay key.
+- Live regions announce discrete events only; values that change every frame or second sit outside them.
+- With the player's reduced-motion preference set, shake, flashes, and impact frames are damped and the state they signal stays readable.
+
 ## Core-loop coverage
 
 Verify the actual declared loop and its applicable outcomes, including the next legal action. Discrete-action and untimed games use the state and interaction checks in `threejs-gameplay-systems/references/genre-design.md`; use the corresponding real-input bot assertions for release-ready claims. Do not add timers, loss, or numerical score just for QA, and do not excuse missing required checks by calling them inapplicable.

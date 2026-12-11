@@ -16,10 +16,11 @@ Apply the full list for a release or a complete game. For a narrow change select
 
 ## Access and comfort
 
-- HUD and banner text stays readable over the brightest and darkest scene content that reaches it during play.
-- Menus, pause, settings, and end screens work from the keyboard with visible focus, and a focused control does not also fire on a gameplay key.
-- Live regions announce discrete events only; values that change every frame or second sit outside them.
-- With the player's reduced-motion preference set, shake, flashes, and impact frames are damped and the state they signal stays readable.
+- Measure HUD/banner text and state-indicator contrast over the actual worst-case scene backgrounds using `threejs-game-ui-designer/references/ui-patterns.md`; retain non-color cues and applicable text scaling/reflow. Document narrowly justified play-surface exceptions.
+- Exercise keyboard paths, visible/restored focus, applicable modal input isolation, and native Enter/Space/click-only button activation. Verify ordinary pointer/keyboard holds, blur, hidden-state notification, cancellation and capture loss; releasing one input source must not cancel another, and pointer click must not duplicate its hold action.
+- Live regions announce discrete events only; changing timers/score ticks stay outside them and identical displayed values do not cause repeated DOM writes.
+- Exercise the real player preference (initial and changed system setting, plus an explicit in-game override if implemented) in normal and reduced modes, not just the screenshot hook. Verify gated effects stay comfortable, essential gameplay and cues remain usable, and capture-only stabilization stays separate.
+- Apply Motion Comfort in `threejs-gameplay-systems/references/game-feel.md` to overlapping/repeated effects at the largest supported view in both modes. Verify the combined flash rate or both WCAG 2.3.1 thresholds, independent of reduced motion. If necessary evidence is unavailable, record the unverified check; do not claim safety or WCAG conformance from stills or a capture hook.
 
 ## Core-loop coverage
 

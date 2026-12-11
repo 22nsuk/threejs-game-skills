@@ -49,7 +49,7 @@ export class Player {
 
   update(delta: number, elapsed: number, input: InputController, tuning: PlayerTuning, bounds: ArenaBounds): void {
     input.readMovement(this.move);
-    const dash = input.isDashHeld() ? tuning.dashMultiplier : 1;
+    const dash = input.readDash(delta) ? tuning.dashMultiplier : 1;
     this.targetVelocity.set(this.move.x, 0, this.move.y).multiplyScalar(tuning.speed * dash);
 
     const smoothing = 1 - Math.exp(-tuning.acceleration * delta);

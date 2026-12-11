@@ -32,7 +32,7 @@ interface ThreeGameTestHooks {
   setState(name: string): { state: string } | Promise<{ state: string }>;
   /** Stop simulation/state transitions immediately; keep rendering. Await optional synchronization. */
   setPausedForScreenshot(paused: boolean): void | Promise<void>;
-  /** Stabilize ambient/idle visuals without requiring an unpaused simulation tick. */
+  /** Force capture comfort and stabilize ambient/idle visuals; false restores the live motion preference. */
   setReducedMotion(enabled: boolean): void | Promise<void>;
   /** Hide debug UI (lil-gui) before capturing. */
   hideDebugUi(hidden: boolean): void | Promise<void>;

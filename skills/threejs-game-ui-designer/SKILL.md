@@ -19,7 +19,7 @@ Load `threejs-image-generator` when logos, icons, GUI art, faction marks, menu b
 
 ## With a general interface-design skill
 
-When the user also loads a general interface-design or accessibility skill, both apply to the game's DOM surfaces and neither replaces the other. That skill keeps its own criteria and report format for what it measures: text contrast, focus, target size, text scaling, motion preferences. This skill keeps what is specific to a game: HUD zones and play-path clearance, state wiring, touch intents, canvas overlay traps, and cohesion with the world. Where both give a number for the same thing, the stricter one holds, so touch gameplay controls keep the larger target. Report a check that does not fit the fixed play view as not applicable with the reason; do not reshape the HUD into a document to satisfy it, and do not drop that check for menus, settings, and dialogs. When no such skill is loaded, the access and comfort section of `references/ui-patterns.md` is the floor.
+When the user also loads a general interface-design or accessibility skill, both apply to the game's DOM surfaces and neither replaces the other. That skill keeps its own criteria and report format for what it measures: text contrast, focus, target size, text scaling, motion preferences. This skill keeps what is specific to a game: HUD zones and play-path clearance, state wiring, touch intents, canvas overlay traps, and cohesion with the world. For equivalent metrics under the same conditions, apply the stricter compatible threshold (e.g. larger minimum touch target). Resolve other conflicts against applicable higher-priority requirements, user scope, and the game's functional constraints; state routine reversible assumptions and ask before material unresolved choices. Exempt only parts that genuinely need a two-dimensional play layout; record the specific check and reason. Keep ordinary reflow, text scaling, focus, contrast and target-size requirements on applicable HUD content, menus, settings, and dialogs. When no such skill is loaded, the access and comfort section of `references/ui-patterns.md` is the floor.
 
 ## Workflow
 
@@ -30,7 +30,7 @@ When the user also loads a general interface-design or accessibility skill, both
 5. Use stable dimensions, safe-area padding, text-fit constraints, and hover/pressed/focus/disabled states.
 6. Wire UI to game state rather than duplicating game rules inside UI code.
 7. Check text fit and overlap with the longest likely values, safe areas, touch targets, and real state changes on both viewports.
-8. Check access and comfort: text contrast against real scene backgrounds, the keyboard path through each overlay, announcements, and the player's motion setting.
+8. Check access and comfort: text contrast against real scene backgrounds, keyboard and button activation paths, input isolation, announcements, the live player's motion setting and flash safety per `references/ui-patterns.md`.
 
 ## What goes wrong
 

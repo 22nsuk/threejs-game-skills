@@ -204,7 +204,7 @@ flashHit(material: THREE.MeshStandardMaterial, peak = 2.4, durationSec = 0.22): 
 }
 ```
 
-For big events (explosion, death), a one-frame full-screen DOM white flash (`position: fixed; pointer-events: none`, `opacity: 0.8 -> 0` over ~90-120ms via `element.animate(...)`) works well for lightweight arcade games.
+For big events, a brief DOM overlay can communicate impact in lightweight arcade games. Apply Motion Comfort below to the final composited output before using flashes; a local impact cue is preferable when a flash is unnecessary.
 
 ## VFX Choreography Coupling
 
@@ -320,9 +320,9 @@ Map each event to a full feedback stack. Stronger events get more layers and hig
 
 ## Motion Comfort
 
-`setReducedMotion(true)` is a test hook; players need the same gate. Keep one comfort flag: initialize it from `window.matchMedia('(prefers-reduced-motion: reduce)')`, update it when that preference changes, let a settings toggle override it when the game has settings, and have the test hook set that same flag so captures and players exercise one code path for the gated effects. Under it, remove or strongly damp trauma shake, strobing impact frames, full-screen flashes, FOV punch, and looping HUD motion. Keep feedback that carries state — hitstop, pickup pops, hit tints — or replace it with a cue that does not move the whole view. Gameplay motion itself (movement, projectiles, hazards) is the game and stays. Whatever the setting, keep full-screen flashes to at most three in any one second.
+Own one effective motion-comfort policy for players: initialize from `window.matchMedia('(prefers-reduced-motion: reduce)')`, honor live changes, and allow an explicit player override when settings exist. Feed that policy to camera, VFX and HUD; remove or damp nonessential shake, strobing, flashes, FOV punch and looping HUD motion while retaining readable state feedback and essential gameplay motion. Keep capture-only stabilization separate: `setReducedMotion(true)` forces the comfort gate and may freeze ambient animation for deterministic captures; `false` releases that override and restores the live player preference. Do not freeze gameplay or animation-driven state feedback as a side effect of the player preference. Verify the ordinary player path as well as the capture hook.
 
-The scaffold's hook also freezes ambient animation time so screenshots are stable. That freeze is a capture behavior and stays on the hook; handing it to players would stop state feedback that runs on animation time.
+**Flash safety is independent of comfort.** Avoid unnecessary flashes; for all settings and supported devices, limit flashes in the final composited view (scene, VFX, post-processing and DOM together), including simultaneous and repeated effects, to no more than three in any rolling one-second period unless verified below both the general and red-flash thresholds of [WCAG 2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html). Partial-screen effects are not exempt. Coordinate triggers or replace unsafe effects; do not rely on each effect's individual rate or on a player opting into reduced motion. Inspect worst-case motion at the largest supported view; when threshold evidence is unavailable, avoid the higher-rate effect or report the relevant safety check as unverified, not passed.
 
 ## Determinism
 

@@ -13,7 +13,7 @@ Resolve `<this-skill-dir>` and local references from the actual loaded skill fil
 
 | File | Read it when |
 | --- | --- |
-| `references/game-feel.md` | tuning feel, juice, impact, hitstop, screenshake, or claiming polished gameplay |
+| `references/game-feel.md` | tuning feel, juice, impact, hitstop, screenshake, player motion preferences, flashes, or claiming polished gameplay |
 | `references/genre-design.md` | designing or verifying genre-specific loops, boards, levels, arenas, tracks, waves, holes, puzzles, encounters, or pacing |
 | `references/physics-engine-selection.md` | adding or changing physics, collision-heavy gameplay, vehicles, rolling balls, character controllers, sensors, moving platforms |
 
@@ -37,7 +37,7 @@ For broad game creation or a substantial design change, write three short artifa
 
 "Explore a cool scene" is not a design brief. Require intentional interaction, meaningful choices or creative affordances, feedback, and consequence; pressure is genre-dependent.
 
-When the user already made design decisions, in a spec, a design document, planning notes, or an earlier conversation, those decisions are the source for these artifacts. Fill each field from them first, write the fields they leave unaddressed as labeled proposals, and carry choices the user explicitly left open or deferred into the brief as open rather than as chosen defaults. Turn any acceptance criteria they state into the core-loop proof: name the input, state change, or outcome that will show each one through real play. If a deferred choice would change the loop type, decision cadence, or win/fail structure, ask instead of designing around a guess.
+Use earlier decisions adopted for the current task as the source for these artifacts; prefer the latest applicable decisions over superseded notes. Fill missing fields with labeled proposals, not claimed user decisions, and carry explicitly deferred choices as open. Map gameplay acceptance criteria to real-input state changes or outcomes; use appropriate separate checks for non-gameplay requirements. If a material conflict or deferred choice would change the loop type, cadence, win/fail structure, or other required outcome, ask before dependent work and continue independent work.
 
 ## Build
 

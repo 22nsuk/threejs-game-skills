@@ -8,6 +8,8 @@ type PointerState = {
   radius: number;
 };
 
+const DASH_ACTIVATION_SECONDS = 0.18;
+
 export class InputController {
   private readonly keys = new Set<string>();
   private readonly pointer = new THREE.Vector2();
@@ -20,20 +22,18 @@ export class InputController {
     radius: 1,
   };
 
-  private dashDown = false;
+  private dashPointerId: number | null = null;
+  private dashPulseRemaining = 0;
 
   private readonly onKeyDown = (event: KeyboardEvent) => {
+    // Let the focused button handle Space/Enter natively, without a second
+    // gameplay shortcut activation. Movement and Shift remain available.
+    if (event.target === this.dashButton && (event.code === 'Space' || event.code === 'Enter')) return;
     this.keys.add(event.code);
-    if (event.code === 'Space' || event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
-      this.dashDown = true;
-    }
   };
 
   private readonly onKeyUp = (event: KeyboardEvent) => {
     this.keys.delete(event.code);
-    if (event.code === 'Space' || event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
-      this.dashDown = false;
-    }
   };
 
   private readonly onStickDown = (event: PointerEvent) => {
@@ -68,7 +68,8 @@ export class InputController {
   // held input rather than leave movement or dash stuck on.
   private readonly onReleaseAll = () => {
     this.keys.clear();
-    this.dashDown = false;
+    this.dashPointerId = null;
+    this.dashPulseRemaining = 0;
     this.releaseStick();
   };
 
@@ -77,13 +78,24 @@ export class InputController {
   };
 
   private readonly onDashDown = (event: PointerEvent) => {
+    if (event.button !== 0 || this.dashPointerId !== null) return;
     event.preventDefault();
-    this.dashDown = true;
+    this.dashPointerId = event.pointerId;
   };
 
   private readonly onDashUp = (event: PointerEvent) => {
+    if (event.pointerId !== this.dashPointerId) return;
     event.preventDefault();
-    this.dashDown = false;
+    this.dashPointerId = null;
+  };
+
+  private readonly onDashClick = (event: MouseEvent) => {
+    // Pointer clicks already used the hold path, even when a touch-generated
+    // click has detail 0. Native keyboard/programmatic activation has no
+    // pointer type and no click count.
+    if (event.detail === 0 && !(event instanceof PointerEvent && event.pointerType)) {
+      this.dashPulseRemaining = DASH_ACTIVATION_SECONDS;
+    }
   };
 
   constructor(
@@ -104,6 +116,8 @@ export class InputController {
     this.dashButton.addEventListener('pointerup', this.onDashUp);
     this.dashButton.addEventListener('pointercancel', this.onDashUp);
     this.dashButton.addEventListener('pointerleave', this.onDashUp);
+    this.dashButton.addEventListener('lostpointercapture', this.onDashUp);
+    this.dashButton.addEventListener('click', this.onDashClick);
   }
 
   readMovement(target: THREE.Vector2): THREE.Vector2 {
@@ -118,8 +132,13 @@ export class InputController {
     return target;
   }
 
-  isDashHeld(): boolean {
-    return this.dashDown;
+  // Read once per simulation update. A non-pointer button activation lasts
+  // long enough to be consumed across frames, not just during the click event.
+  readDash(delta: number): boolean {
+    const active = this.dashPulseRemaining > 0 || this.dashPointerId !== null ||
+      this.keys.has('Space') || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+    this.dashPulseRemaining = Math.max(0, this.dashPulseRemaining - delta);
+    return active;
   }
 
   dispose(): void {
@@ -136,6 +155,9 @@ export class InputController {
     this.dashButton.removeEventListener('pointerup', this.onDashUp);
     this.dashButton.removeEventListener('pointercancel', this.onDashUp);
     this.dashButton.removeEventListener('pointerleave', this.onDashUp);
+    this.dashButton.removeEventListener('lostpointercapture', this.onDashUp);
+    this.dashButton.removeEventListener('click', this.onDashClick);
+    this.onReleaseAll();
   }
 
   private releaseStick(): void {

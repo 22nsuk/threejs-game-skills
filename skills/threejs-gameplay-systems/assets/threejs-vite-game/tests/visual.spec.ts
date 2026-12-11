@@ -92,3 +92,31 @@ test('renders a nonblank interactive game canvas', async ({ page }, testInfo) =>
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
+
+test('live reduced motion preserves movement and is distinct from capture stabilization', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-chrome', 'Keyboard movement and media preference are exercised in desktop Chromium.');
+  await page.setViewportSize({ width: 700, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.waitForFunction(() => (window.__THREE_GAME_DIAGNOSTICS__?.frame ?? 0) > 10);
+  await page.keyboard.down('KeyW');
+  try {
+    await page.waitForFunction(() => {
+      const p = window.__THREE_GAME_DIAGNOSTICS__?.player;
+      return p && p.speed > 1 && p.position.z < -0.3;
+    });
+    expect(await page.evaluate(() => window.__THREE_GAME_DIAGNOSTICS__!.player.position.y)).toBeCloseTo(0.06, 5);
+    await page.getByRole('button', { name: 'Dash' }).press('Enter');
+    await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__!.player.speed > 6.3);
+    await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__!.player.speed < 5.9);
+    await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.setReducedMotion(false));
+    await page.waitForFunction(() => window.__THREE_GAME_DIAGNOSTICS__!.player.speed > 1);
+    expect(await page.evaluate(() => window.__THREE_GAME_DIAGNOSTICS__!.player.position.y)).toBeCloseTo(0.06, 5);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.waitForFunction(() => Math.abs(window.__THREE_GAME_DIAGNOSTICS__!.player.position.y - 0.06) > 0.01);
+    await page.evaluate(() => window.__THREE_GAME_TEST_HOOKS__!.setReducedMotion(true));
+    expect(await page.evaluate(() => window.__THREE_GAME_DIAGNOSTICS__!.player.position.y)).toBeCloseTo(0.06, 5);
+  } finally {
+    await page.keyboard.up('KeyW');
+  }
+});

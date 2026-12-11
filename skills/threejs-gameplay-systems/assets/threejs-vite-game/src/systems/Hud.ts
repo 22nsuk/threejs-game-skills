@@ -17,11 +17,11 @@ export class Hud {
     this.setText(this.statusLine, complete ? 'Relay grid online' : 'Collect relays');
   }
 
-  flashPickup(): void {
+  flashPickup(reducedMotion = false): void {
     this.statusLine.animate(
       [
         { transform: 'translateY(0)', borderLeftColor: '#f5ba49' },
-        { transform: 'translateY(-3px)', borderLeftColor: '#48baa7' },
+        { transform: reducedMotion ? 'translateY(0)' : 'translateY(-3px)', borderLeftColor: '#48baa7' },
         { transform: 'translateY(0)', borderLeftColor: '#f5ba49' },
       ],
       { duration: 220, easing: 'ease-out' },

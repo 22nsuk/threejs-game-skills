@@ -30,16 +30,60 @@ async function releaseCapture(page: Page, selector: string) {
   });
 }
 
+// Most focused cases need the narrow layout's visible touch controls, even
+// on desktop Chromium. The wide-desktop group overrides this viewport.
+test.use({ viewport: { width: 390, height: 844 } });
+
 test.beforeEach(async ({ page }) => {
   // Exercise real input and HUD modules on the actual scaffold markup. Keep
   // the original visual.spec.ts for whole-game integration and rendering.
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.route('**/src/main.ts', route => route.fulfill({
     contentType: 'application/javascript',
     body: "import '/tests/input-hud.fixture.ts';",
   }));
   await page.goto('/');
   await page.waitForFunction(() => Boolean(window.inputHudFixture));
+});
+
+test.describe('wide desktop keyboard', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('discoverable keyboard bindings work with touch controls hidden', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-chrome', 'Wide fine-pointer desktop layout.');
+    expect(await page.evaluate(() => window.innerWidth)).toBe(1440);
+    expect(await page.evaluate(() => matchMedia('(pointer: fine)').matches)).toBe(true);
+    await expect(page.locator('#touch-controls')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Dash' })).toHaveCount(0);
+
+    const help = 'Move: WASD or arrow keys. Dash: hold Space or Shift.';
+    await expect(page.locator('#keyboard-help')).toBeVisible();
+    await expect(page.locator('#keyboard-help')).toHaveText(help);
+    await expect(page.locator('#game-canvas')).toHaveAccessibleDescription(help);
+
+    // No focusable touch button or synthetic focus is needed for gameplay.
+    for (const [code, x, y] of [
+      ['KeyW', 0, -1], ['ArrowUp', 0, -1],
+      ['KeyA', -1, 0], ['ArrowLeft', -1, 0],
+      ['KeyS', 0, 1], ['ArrowDown', 0, 1],
+      ['KeyD', 1, 0], ['ArrowRight', 1, 0],
+    ] as const) {
+      await page.keyboard.down(code);
+      expect(await state(page), code).toEqual({ x, y, dash: false });
+      await page.keyboard.up(code);
+      expect(await state(page)).toEqual(idle);
+    }
+    await page.keyboard.down('KeyW');
+    for (const code of ['Space', 'ShiftLeft', 'ShiftRight']) {
+      await page.keyboard.down(code);
+      // A held shortcut is not a short button-activation pulse.
+      expect(await state(page, 1), code).toEqual({ x: 0, y: -1, dash: true });
+      expect(await state(page)).toEqual({ x: 0, y: -1, dash: true });
+      await page.keyboard.up(code);
+      expect(await state(page)).toEqual({ x: 0, y: -1, dash: false });
+    }
+    await page.keyboard.up('KeyW');
+    expect(await state(page)).toEqual(idle);
+  });
 });
 
 test('blur and hidden tab release keys; normal input resumes', async ({ page }) => {
@@ -97,14 +141,15 @@ test('stick capture loss clears movement and allows a new drag', async ({ page }
 test('Dash button supports keyboard and click-only activation without a second pointer dash', async ({ page }) => {
   const button = page.getByRole('button', { name: 'Dash' });
   await expect(button).toBeVisible();
-  await button.focus();
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
   const assertPulse = async () => {
     expect((await state(page, 0.1)).dash).toBe(true);
     expect((await state(page, 0.1)).dash).toBe(true);
     expect((await state(page)).dash).toBe(false);
     await expect(button).toBeFocused();
   };
-  await button.press('Enter');
+  await page.keyboard.press('Enter');
   await assertPulse();
   await page.keyboard.down('Space');
   expect((await state(page)).dash).toBe(false); // native activation happens on release

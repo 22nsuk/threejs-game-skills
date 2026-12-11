@@ -9,7 +9,7 @@
   </head>
   <body>
     <main id="app">
-      <canvas id="game-canvas" aria-label="Playable Three.js game canvas"></canvas>
+      <canvas id="game-canvas" aria-label="Playable Three.js game canvas" aria-describedby="keyboard-help"></canvas>
       <section id="hud">
         <div class="hud-metric">
           <span>Relays</span>
@@ -20,6 +20,7 @@
           <strong id="timer-value">00:00</strong>
         </div>
         <div id="status-line" role="status">Collect relays</div>
+        <p id="keyboard-help">Move: WASD or arrow keys. Dash: hold Space or Shift.</p>
       </section>
       <div id="touch-controls">
         <div id="touch-stick" aria-hidden="true">

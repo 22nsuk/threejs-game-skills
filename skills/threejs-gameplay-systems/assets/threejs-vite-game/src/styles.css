@@ -47,7 +47,9 @@ body {
   position: absolute;
   top: max(16px, env(safe-area-inset-top));
   left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   pointer-events: none;
@@ -84,6 +86,16 @@ body {
   background: rgba(17, 19, 18, 0.6);
   font-weight: 700;
   font-size: 0.78rem;
+}
+
+#keyboard-help {
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  background: #111312;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-transform: none;
 }
 
 #touch-controls {
@@ -136,7 +148,6 @@ body {
   #hud {
     right: max(12px, env(safe-area-inset-right));
     left: max(12px, env(safe-area-inset-left));
-    flex-wrap: wrap;
     gap: 8px;
   }
 

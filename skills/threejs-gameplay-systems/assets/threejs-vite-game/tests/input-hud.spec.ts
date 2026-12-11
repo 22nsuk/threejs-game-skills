@@ -239,6 +239,20 @@ test('only game-owned keys prevent scrolling; native UI activation still works',
   expect(await state(page)).toEqual(idle);
   await page.keyboard.up('ArrowUp');
   await page.keyboard.up('ControlLeft');
+  // A Ctrl/Alt repeat of a key that was already held keeps the hold unclaimed.
+  await page.keyboard.down('ArrowUp');
+  await page.keyboard.down('ControlLeft');
+  await page.keyboard.down('ArrowUp');
+  await expect(body).toHaveAttribute('data-key-prevented', 'false');
+  expect(await state(page)).toEqual({ x: 0, y: -1, dash: false });
+  await page.keyboard.up('ControlLeft');
+  // Meta releases it: macOS browsers can withhold that key's keyup.
+  await page.keyboard.down('MetaLeft');
+  await page.keyboard.down('ArrowUp');
+  await expect(body).toHaveAttribute('data-key-prevented', 'false');
+  expect(await state(page)).toEqual(idle);
+  await page.keyboard.up('MetaLeft');
+  await page.keyboard.up('ArrowUp');
   // A prior consumer, even at page level, has already claimed the event.
   await page.evaluate(() => document.addEventListener('keydown', event => {
     if (event.code === 'ArrowLeft') event.preventDefault();

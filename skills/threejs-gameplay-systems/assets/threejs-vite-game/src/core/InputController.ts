@@ -65,10 +65,18 @@ export class InputController {
     // context after focusin has released its keys.
     const focusMoved = event.target instanceof Element && document.activeElement &&
       !path.includes(document.activeElement);
-    if (!this.enabled || event.defaultPrevented || event.isComposing ||
-        event.ctrlKey || event.metaKey || event.altKey || focusMoved ||
+    if (!this.enabled || event.defaultPrevented || event.isComposing || focusMoved ||
         uiOwnsKey(this.keyOwner(path), event.code)) {
       this.keys.delete(event.code);
+      return;
+    }
+    // Ctrl/Alt/Meta combinations stay with the browser and OS: they never arm
+    // a key or cancel its default, so these modifiers cannot be gameplay
+    // bindings without changing this rule. A Ctrl/Alt repeat keeps a key that
+    // was already held. Meta releases it, because macOS browsers can withhold
+    // the keyup of a key held with Command.
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      if (event.metaKey || !event.repeat) this.keys.delete(event.code);
       return;
     }
     // Prevent scrolling only after accepting a game-owned key. A separate

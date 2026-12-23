@@ -1,4 +1,13 @@
-# Three.js Game Skills
+# Three.js Game Skills — moved to [Playable Game Skills](https://github.com/22nsuk/playable-game-skills)
+
+> [!IMPORTANT]
+> **Development and updates have moved to [22nsuk/playable-game-skills](https://github.com/22nsuk/playable-game-skills).** This repository preserves the previous source, pull requests and reviews. The old URL does not redirect. For current installations and updates, follow the [migration guide](https://github.com/22nsuk/playable-game-skills/blob/main/MIGRATION.md).
+>
+> **[새 저장소로 이전했습니다](https://github.com/22nsuk/playable-game-skills/blob/main/README.ko.md).** 기존 스킬 이름은 유지됩니다. 이 주소는 이전 코드와 PR 기록을 보존하며 자동으로 연결되지 않습니다. 새 설치와 업데이트는 [이전 안내](https://github.com/22nsuk/playable-game-skills/blob/main/MIGRATION.md)를 확인하세요.
+
+[Current installation instructions](https://github.com/22nsuk/playable-game-skills#install) · [Previous pull requests](https://github.com/22nsuk/threejs-game-skills/pulls?q=is%3Apr+is%3Aclosed) · [Last shared revision](https://github.com/22nsuk/threejs-game-skills/tree/94bfc8ecaa5d0e3a682cf20b0ce720ad2c546215)
+
+## Historical overview
 
 Self-contained game development skills for Codex, Claude Code, and Antigravity. Start with [game-router](skills/game-router/SKILL.md) when the project, engine, runtime or scope needs selection. The pack includes a Three.js browser production workflow and a [Godot 4 GDScript skill](skills/godot4-gdscript/SKILL.md) with playable puzzle, real-time 2D and 3D starters and optional Godot AI MCP support. For other engines and native targets, the router uses the project's own tools and any matching skills available to the agent.
 
@@ -21,56 +30,9 @@ Created by [Majid Manzarpour](https://x.com/majidmanzarpour).
 
 ## Install
 
-These commands install [this fork](https://github.com/22nsuk/threejs-game-skills). For a checkout-based installation, clone the same fork and run the local installer from that checkout.
+Use the [maintained installation instructions](https://github.com/22nsuk/playable-game-skills#install) for Codex, Claude Code and Antigravity. If you previously installed from this fork, [switch your update source](https://github.com/22nsuk/playable-game-skills/blob/main/MIGRATION.md) before updating. Keep existing management files and back up local edits.
 
-Install all skills for Codex:
-
-```bash
-npx skills add 22nsuk/threejs-game-skills --skill '*' -a codex -g -y
-```
-
-Install all skills for Claude Code:
-
-```bash
-npx skills add 22nsuk/threejs-game-skills --skill '*' -a claude-code -g -y
-```
-
-Install all skills for Antigravity:
-
-```bash
-npx skills add 22nsuk/threejs-game-skills --skill '*' -a antigravity -g -y
-```
-
-If your installed `skills` CLI does not support one of these targets, install from a cloned checkout instead: `./install.sh --codex` for Codex, `./install.sh --claude` for Claude Code, `./install.sh --antigravity` for Antigravity, or `./install.sh --all` for Codex and Claude.
-
-For local development from a cloned checkout:
-
-```bash
-./install.sh --codex
-./install.sh --claude
-./install.sh --antigravity
-./install.sh --all
-```
-
-The local installer copies each skill into the selected agent skills directory. It skips existing names unless you pass `--force`. Skipping a previously unmanaged skill leaves it unmanaged.
-
-Read-only source directories are supported. The installer gives the owner access to staged directories so it can create recovery markers and remove retired copies, including older installations with read-only subdirectories. It leaves source permissions, regular files and symlink targets unchanged.
-
-The installer needs `flock` or Perl with `flock` support. It locks each target directory from the start of recovery through the final manifest update. If two runs overlap on the same target, the second exits with an error. Retry it after the first finishes. Installations into separate directories can proceed together.
-
-Each target keeps its own `.threejs-game-skills-managed` file. An empty list is valid, including when all names were skipped. The installer records each completed skill before copying the next one. `--prune-managed` waits until all copies for that target succeed before removing stale skills. Review the list before pruning older installations, as earlier installers also recorded skipped names.
-
-If installation or pruning stops, rerun the installer for the same target. During a move, matching `.threejs-game-skills-managed.pending.*` directories identify the managed folder. Recovery keeps that folder tracked even if the source pack has changed. A replacement without the matching marker stays unmanaged. During setup and final cleanup, a `.threejs-game-skills-managed.cleanup.*` directory tells recovery to remove temporary markers without changing the recorded decision.
-
-When `--force` replaces a managed skill, the installer marks both the existing folder and the staged copy before moving either one. It needs permission to create the marker in the existing folder. If the first move fails, the original folder remains tracked on retry. An unmanaged folder never receives a marker.
-
-Pruning requires permission to create a temporary marker inside each stale skill. Before moving a skill out of its public path, the installer removes its name from the manifest. An interruption before the move leaves the marked folder recoverable. After the move, a new folder at the same path is protected. Run `--prune-managed` again to finish any remaining removals.
-
-A forced process termination such as `SIGKILL` can leave a hidden `.install.*` staging directory containing partial copies or retired folders. Later runs ignore these directories.
-
-```bash
-./install.sh --codex --force
-```
+The remaining documentation describes this historical checkout.
 
 ## Use The Skills
 
